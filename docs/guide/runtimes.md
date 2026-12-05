@@ -169,6 +169,12 @@ JIT when `f` is defined, outside the timed call. That takes the loop from
 Long arithmetic inside a region still raises on overflow, as on the JVM, so
 `inc` keeps its check.
 
+Both jolt rows were measured on a development build,
+`v0.8.33-64-g317dd9603`. The v0.8.33 release binary, run in alternation with
+it for ten rounds, printed the same best figures to within 0.1 ms on both
+loops, 17.7 ms plain and 9.7 ms in a region, so the table labels them 0.8.33.
+`jolt.native` has been in the releases since 0.8.30.
+
 A `jolt build` binary hands the same region to the system C compiler instead,
 and there the loop disappears. The binary printed 0.001 ms for both ten
 million and a hundred million iterations, because the compiler works out that

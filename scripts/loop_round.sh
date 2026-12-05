@@ -33,7 +33,8 @@ cd $work
 
 ms() { grep -o '[0-9.]* m' | head -1 | tr -d ' m' }
 
-header="load clojure jank-O3 jolt jolt-native"
+jv=$(jolt --version | awk '{print $2}' | tr -d v)
+header="load clojure jank-O3 jolt-$jv jolt-$jv-native"
 for b in $bbs; do header="$header bb-$($b --version | awk '{print $2}' | tr -d v)"; done
 print "$header"
 
