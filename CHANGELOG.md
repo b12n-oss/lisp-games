@@ -9,9 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **A plain-loop timing in `docs/guide/runtimes.md`, with a chart.** Michiel
-  Borkent's SCI loop benchmark, `(loop [val 0 cnt 10000000] ...)`, run on
-  jolt 0.8.33: 18.1 ms best of five on an M1 Pro, against 316 ms for
-  babashka 1.13.230 on the same machine. `scripts/loop_chart.clj` draws
+  Borkent's SCI loop benchmark, `(loop [val 0 cnt 10000000] ...)`, run on all
+  four runtimes, best of ten interleaved fresh processes on an M1 Pro:
+  Clojure 1.12.3 8.2 ms, jank at `-O3` 13.0 ms, jolt 0.8.33 17.8 ms and
+  babashka 1.13.230 312 ms. The machine was under load from another job, and
+  the page says so. `scripts/loop_chart.clj` draws
   `docs/demos/loop-benchmark.svg` from the measured rows.
 
 ### Changed

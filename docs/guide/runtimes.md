@@ -100,36 +100,63 @@ The form it times:
 (loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val))
 ```
 
-Here is the same form, run through `time` and best of five again, on this
-repo's M1 Pro:
+Here is the same form on all four runtimes in this repo, each run as
+`(time ...)` in a fresh process, best of ten, on this repo's M1 Pro. The runs
+were interleaved, one of each runtime per round. Another job was running a
+self-test on the machine throughout, with the load average around 7
+on its ten cores, so treat these as figures from a busy machine. The ordering
+held in every round, but each row may sit a little above what a quiet machine
+would print:
 
-![A 10-million-iteration loop on jolt and three babashka releases](../demos/loop-benchmark.svg)
+![A 10-million-iteration loop on Clojure, jank, jolt and three babashka releases](../demos/loop-benchmark.svg)
 
-| runtime | best of 5, M1 Pro | his chart, M4 Max |
+| runtime | best of 10, M1 Pro | his chart, M4 Max |
 |---|---|---|
-| jolt 0.8.33 | 18.1 ms | |
-| babashka 1.13.230 | 316 ms | |
-| babashka 1.13.220 | 327 ms | 189 ms (1.13.219) |
-| babashka 1.12.196 | 614 ms | 346 ms |
+| Clojure 1.12.3, JDK 25 | 8.2 ms | |
+| jank 0.1-alpha, `-O3` | 13.0 ms | |
+| jolt 0.8.33 | 17.8 ms | |
+| babashka 1.13.230 | 312 ms | |
+| babashka 1.13.220 | 326 ms | 189 ms (1.13.219) |
+| babashka 1.12.196 | 604 ms | 346 ms |
 
 ```sh
 $ jolt -e '(time (loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val)))'
 "Elapsed time: 18.12 msecs"
 10000000
+$ jank -O3 run loop.jank        # the same form in a file
+Elapsed time: 13.354667 ms
+$ clojure -M -e '(time (loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val)))'
+"Elapsed time: 8.538583 msecs"
 ```
 
-1.13.230 is the latest release as of this measurement, and his chart stops at
-1.13.226 before master, so it has no bar of its own there. Against 1.13.220 it
-came out faster in all ten interleaved pairs, by about 4%. The master build
-with the new SCI speedup wasn't measured here.
+1.13.230 is the latest babashka release as of this measurement, and his chart
+stops at 1.13.226 before master, so it has no bar of its own there. Against
+1.13.220 it came out faster in all ten interleaved pairs, by about 4%. The
+master build with the new SCI speedup wasn't measured here.
 
 The two older babashka rows are there to place the machine. Both come out
-about 1.75 times his figure, so the gap is the hardware and the same ratio
-holds across versions. jolt compiles the loop to native code through Chez
-Scheme while babashka interprets it, and that accounts for most of the 17x
-against 1.13.230. Passing the count in from the command line instead of
-writing it as a literal gave the same 18 ms, and ten times the count took ten
-times as long (190 ms), so nothing was folded away at compile time.
+1.7 to 1.75 times his figure, so the gap is the hardware, and it holds steady
+across versions.
+
+The three compiled runtimes land within about 2x of each other, and every one
+of them is 17 to 38 times faster than babashka 1.13.230, which interprets the
+loop. A few things are worth knowing before quoting the order:
+
+- **Clojure's figure is a cold JVM.** `clojure -M -e` compiles the form to
+  bytecode and the JIT warms up during the timed loop, so fresh processes
+  ranged from 8.2 to 19.6 ms. Run eight times in one JVM, it settled at
+  4.9 ms from the third run on.
+- **jank has to be run at `-O3`.** A plain `jank run` came out at 174 to
+  182 ms, more than ten times slower, which is the same optimisation-level
+  trap helitorus hit. The `-O3` figure is a JIT run with that flag, not an
+  AOT binary.
+- **jolt compiles the loop through Chez Scheme** when it reads the form, so
+  there is no warm-up and its ten runs stayed between 17.8 and 19.3 ms.
+
+Each compiled runtime got the same check that nothing was folded away: the
+count was read at runtime rather than written as a literal, and ten times the
+count took ten times as long. jolt went from 18 to 190 ms, jank from 14 to
+145, and a warmed JVM from 4.9 to 51.
 
 One trap turned up while measuring this. Run from a directory outside
 `~/dev`, the `bb` on the path resolved through mise to the global 1.12.196

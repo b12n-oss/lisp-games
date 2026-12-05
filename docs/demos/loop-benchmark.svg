@@ -1,23 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 324" width="720" height="324" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title id="t">A 10-million-iteration loop, jolt against babashka</title>
-<desc id="d">Best of 5 runs on an Apple M1 Pro, lower is better. jolt 0.8.33: 18.1 ms. babashka 1.13.230: 316 ms. babashka 1.13.220: 327 ms. babashka 1.12.196: 614 ms.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 412" width="720" height="412" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">A 10-million-iteration loop on four Clojure runtimes</title>
+<desc id="d">Best of 10 runs on an Apple M1 Pro, lower is better. Clojure 1.12.3: 8.2 ms. jank 0.1-alpha at -O3: 13.0 ms. jolt 0.8.33: 17.8 ms. babashka 1.13.230: 312 ms. babashka 1.13.220: 326 ms. babashka 1.12.196: 604 ms.</desc>
 <style>
 .bg{fill:#ffffff}.t1{fill:#191919}.t2{fill:#666666}.grid{stroke:#e6e6e6}.base{stroke:#999999}
-.jolt{fill:#257de0}.bb{fill:#f47230}
-@media (prefers-color-scheme: dark){.bg{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#333333}.base{stroke:#666666}.jolt{fill:#338ced}.bb{fill:#e76624}}
+.jolt{fill:#257de0}.bb{fill:#f47230}.clj{fill:#00b894}.jank{fill:#f2a600}
+@media (prefers-color-scheme: dark){.bg{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#333333}.base{stroke:#666666}.jolt{fill:#338ced}.bb{fill:#e76624}.clj{fill:#00a888}.jank{fill:#d28e05}}
 </style>
-<rect class="bg" width="720" height="324" rx="8"/>
+<rect class="bg" width="720" height="412" rx="8"/>
 <text class="t1" x="24" y="38" font-size="18" font-weight="600">A 10-million-iteration loop (lower is better)</text>
 <text class="t2" x="24" y="62" font-size="13" font-family="ui-monospace, Menlo, monospace">(loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val))</text>
-<text class="t2" x="24" y="82" font-size="13">Best of 5 runs, Apple M1 Pro, December 2026</text>
-<line class="grid" x1="190.0" x2="190.0" y1="92" y2="272"/><text class="t2" x="190.0" y="290" font-size="12" text-anchor="middle">0</text>
-<line class="grid" x1="318.6" x2="318.6" y1="92" y2="272"/><text class="t2" x="318.6" y="290" font-size="12" text-anchor="middle">200</text>
-<line class="grid" x1="447.1" x2="447.1" y1="92" y2="272"/><text class="t2" x="447.1" y="290" font-size="12" text-anchor="middle">400</text>
-<line class="grid" x1="575.7" x2="575.7" y1="92" y2="272"/><text class="t2" x="575.7" y="290" font-size="12" text-anchor="middle">600</text>
-<text class="t2" x="415.0" y="310" font-size="12" text-anchor="middle">milliseconds</text>
-<g><title>jolt 0.8.33: 18.1 ms</title><text class="t1" x="178" y="122.5" font-size="13" text-anchor="end">jolt 0.8.33</text><path class="jolt" d="M190.0,107.0 H197.6 Q201.6,107.0 201.6,111.0 V125.0 Q201.6,129.0 197.6,129.0 H190.0 Z"/><text class="t1" x="209.6" y="122.5" font-size="13" font-weight="600">18.1 ms</text></g>
-<g><title>babashka 1.13.230: 316 ms</title><text class="t1" x="178" y="166.5" font-size="13" text-anchor="end">babashka 1.13.230</text><path class="bb" d="M190.0,151.0 H389.1 Q393.1,151.0 393.1,155.0 V169.0 Q393.1,173.0 389.1,173.0 H190.0 Z"/><text class="t1" x="401.1" y="166.5" font-size="13" font-weight="600">316 ms</text></g>
-<g><title>babashka 1.13.220: 327 ms</title><text class="t1" x="178" y="210.5" font-size="13" text-anchor="end">babashka 1.13.220</text><path class="bb" d="M190.0,195.0 H396.2 Q400.2,195.0 400.2,199.0 V213.0 Q400.2,217.0 396.2,217.0 H190.0 Z"/><text class="t1" x="408.2" y="210.5" font-size="13" font-weight="600">327 ms</text></g>
-<g><title>babashka 1.12.196: 614 ms</title><text class="t1" x="178" y="254.5" font-size="13" text-anchor="end">babashka 1.12.196</text><path class="bb" d="M190.0,239.0 H580.7 Q584.7,239.0 584.7,243.0 V257.0 Q584.7,261.0 580.7,261.0 H190.0 Z"/><text class="t1" x="592.7" y="254.5" font-size="13" font-weight="600">614 ms</text></g>
-<line class="base" x1="190" x2="190" y1="92" y2="272"/>
+<text class="t2" x="24" y="82" font-size="13">Best of 10 runs, one fresh process each, Apple M1 Pro under load, December 2026</text>
+<line class="grid" x1="190.0" x2="190.0" y1="92" y2="360"/><text class="t2" x="190.0" y="378" font-size="12" text-anchor="middle">0</text>
+<line class="grid" x1="318.6" x2="318.6" y1="92" y2="360"/><text class="t2" x="318.6" y="378" font-size="12" text-anchor="middle">200</text>
+<line class="grid" x1="447.1" x2="447.1" y1="92" y2="360"/><text class="t2" x="447.1" y="378" font-size="12" text-anchor="middle">400</text>
+<line class="grid" x1="575.7" x2="575.7" y1="92" y2="360"/><text class="t2" x="575.7" y="378" font-size="12" text-anchor="middle">600</text>
+<text class="t2" x="415.0" y="398" font-size="12" text-anchor="middle">milliseconds</text>
+<g><title>Clojure 1.12.3: 8.2 ms</title><text class="t1" x="178" y="122.5" font-size="13" text-anchor="end">Clojure 1.12.3</text><path class="clj" d="M190.0,107.0 H192.6 Q195.3,107.0 195.3,109.6 V126.4 Q195.3,129.0 192.6,129.0 H190.0 Z"/><text class="t1" x="203.3" y="122.5" font-size="13" font-weight="600">8.2 ms</text></g>
+<g><title>jank 0.1-alpha -O3: 13.0 ms</title><text class="t1" x="178" y="166.5" font-size="13" text-anchor="end">jank 0.1-alpha -O3</text><path class="jank" d="M190.0,151.0 H194.4 Q198.4,151.0 198.4,155.0 V169.0 Q198.4,173.0 194.4,173.0 H190.0 Z"/><text class="t1" x="206.4" y="166.5" font-size="13" font-weight="600">13.0 ms</text></g>
+<g><title>jolt 0.8.33: 17.8 ms</title><text class="t1" x="178" y="210.5" font-size="13" text-anchor="end">jolt 0.8.33</text><path class="jolt" d="M190.0,195.0 H197.4 Q201.4,195.0 201.4,199.0 V213.0 Q201.4,217.0 197.4,217.0 H190.0 Z"/><text class="t1" x="209.4" y="210.5" font-size="13" font-weight="600">17.8 ms</text></g>
+<g><title>babashka 1.13.230: 312 ms</title><text class="t1" x="178" y="254.5" font-size="13" text-anchor="end">babashka 1.13.230</text><path class="bb" d="M190.0,239.0 H386.6 Q390.6,239.0 390.6,243.0 V257.0 Q390.6,261.0 386.6,261.0 H190.0 Z"/><text class="t1" x="398.6" y="254.5" font-size="13" font-weight="600">312 ms</text></g>
+<g><title>babashka 1.13.220: 326 ms</title><text class="t1" x="178" y="298.5" font-size="13" text-anchor="end">babashka 1.13.220</text><path class="bb" d="M190.0,283.0 H395.6 Q399.6,283.0 399.6,287.0 V301.0 Q399.6,305.0 395.6,305.0 H190.0 Z"/><text class="t1" x="407.6" y="298.5" font-size="13" font-weight="600">326 ms</text></g>
+<g><title>babashka 1.12.196: 604 ms</title><text class="t1" x="178" y="342.5" font-size="13" text-anchor="end">babashka 1.12.196</text><path class="bb" d="M190.0,327.0 H574.3 Q578.3,327.0 578.3,331.0 V345.0 Q578.3,349.0 574.3,349.0 H190.0 Z"/><text class="t1" x="586.3" y="342.5" font-size="13" font-weight="600">604 ms</text></g>
+<line class="base" x1="190" x2="190" y1="92" y2="360"/>
 </svg>
