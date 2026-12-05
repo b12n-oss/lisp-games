@@ -63,10 +63,10 @@ Measured on an M1 Pro, against the babashka port running the same geometry:
 
 | Resolution | | compute | draw | fps |
 |---|---|---|---|---|
-| 260 (default) | jolt | 1.5 ms | 1.0 ms | 115 |
+| 260 (default) | jolt | 1.5 ms | 0.8 ms | 115 |
 | | babashka | 5.1 ms | 2.3 ms | 115 |
-| 900 (max) | jolt | 5.0 ms | 3.8 ms | ~95 |
-| | babashka | 18.0 ms | 8.3 ms | ~35 |
+| 900 (max) | jolt | 5.0 ms | 3.2 ms | ~95 |
+| | babashka | 17.3 ms | 8.0 ms | ~35 |
 
 jolt runs the arithmetic about three and a half times faster. The part worth
 noticing is the top half of that table, where both runtimes sit at exactly the

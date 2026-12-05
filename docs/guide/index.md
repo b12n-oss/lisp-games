@@ -34,17 +34,18 @@ would have told you something misleading about the other.
 ## A note on what is measured here
 
 Every number in these pages was produced by running the thing, on macOS and an
-Apple M1 Pro, in September 2026, with the jolt rows re-measured in November.
+Apple M1 Pro, in September 2026. The jolt rows were re-measured in November,
+and the jolt and babashka rows again in December.
 Where a figure appears, a port printed it. Where a range appears, repeated
 runs gave a range and it seemed dishonest to quote the best one.
 
-The versions in play were babashka 1.13.220, Clojure 1.12 on a JDK 24, jank
-0.1-alpha with `raylib-sys 2026.09-3`, jolt 0.8.26, and raylib 6.0 from
+The versions in play were babashka 1.13.230, Clojure 1.12 on a JDK 24, jank
+0.1-alpha with `raylib-sys 2026.09-3`, jolt 0.8.33, and raylib 6.0 from
 Homebrew. Every port was measured optimised: the jank figures come from its
 `-O3` binary rather than from `lein run`, which builds at `-O0`.
 
-The jolt rows were first measured on 0.8.10, then again on 0.8.11 in September
-and on 0.8.26 in November. Each time the old and new release binaries took
+The jolt rows were first measured on 0.8.10, then again on 0.8.11 in
+September, on 0.8.26 in November and on 0.8.33 in December. Each time the old and new release binaries took
 turns on the same machine: three 8-second runs each, per configuration, with
 the order flipped every round. A cell changes only when the new release came
 out different in every paired run. 0.8.11 moved one cell, `spin` build at
@@ -73,6 +74,24 @@ from the work that made a float a `java.lang.Float`. The commits were matched
 to the slowdowns by title and by the release they shipped in, not bisected one
 at a time. What bought the 0.8.13 gain is still unknown, and the `spin` change
 is under 2% and was not chased further.
+
+0.8.33 is the first release to move a cell by more than a few percent. Paired
+against 0.8.26 in December, `spin` build at 10000 instances fell from 28.2 to
+10.4 ms, and at 2000 from 5.7 to 2.1. The frame rate at 10000 went from 34 to
+85. helitorus draw fell as well, from 4.2 to 3.2 ms at 900 rings and from 1.1
+to 0.8 at 260. Compute came out 0.1 to 0.4 ms lower in every pair, but 0.8.26
+itself printed 5.5 ms at 900 that evening against the 5.0 in the table, so
+those two cells were left alone. Which release between 0.8.27 and 0.8.33
+bought the `spin` gain was not traced.
+
+babashka was re-measured the same evening, 1.13.220 against 1.13.230. One row
+moved in every pair: helitorus at 900 rings, from 18.3 to 17.3 ms compute and
+from 8.4 to 8.0 draw. `spin` at 10000 went both ways across the three rounds
+and keeps its September figure. The Clojure and jank rows were not re-run.
+
+A first attempt that evening ran while other jobs were loading the machine,
+and it was thrown away. On it 0.8.26 printed 34.0 ms for `spin` at 10000, a
+fifth above what it printed twenty minutes later.
 
 That matters more than it sounds. Two of the numbers in this repo were wrong by
 factors of eleven and thirty before anyone checked them, and both times the

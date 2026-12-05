@@ -34,12 +34,12 @@ On an M1 Pro, every port optimised.
 |---|---|---|---|---|
 | 260 (default) | Clojure | 0.7 ms | 0.3 ms | 115 |
 | | jank | 1.2 ms | 0.8 ms | 115 |
-| | jolt | 1.5 ms | 1.0 ms | 115 |
+| | jolt | 1.5 ms | 0.8 ms | 115 |
 | | babashka | 5.1 ms | 2.3 ms | 115 |
 | 900 (max) | Clojure | 2.4 ms | 1.0 ms | 116 |
 | | jank | 4.3 ms | 2.8 ms | ~108 |
-| | jolt | 5.0 ms | 3.8 ms | ~95 |
-| | babashka | 18.0 ms | 8.3 ms | ~35 |
+| | jolt | 5.0 ms | 3.2 ms | ~95 |
+| | babashka | 17.3 ms | 8.0 ms | ~35 |
 
 A JIT on top, two AOT-compiled runtimes within a whisker of each other, then an
 interpreter. About 7x from top to bottom.

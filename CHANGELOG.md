@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **jolt ports re-measured on jolt 0.8.33, babashka ports on 1.13.230.**
+  Paired against 0.8.26 and 1.13.220 the same way, three interleaved runs per
+  configuration. On jolt, `spin` build fell from 28.2 to 10.4 ms at 10000
+  instances and from 5.7 to 2.1 at 2000, and the frame rate at 10000 went
+  from 34 to 85. helitorus draw fell from 4.2 to 3.2 ms at 900 rings and from
+  1.1 to 0.8 at 260. Compute was 0.1 to 0.4 ms lower in every pair, which is
+  inside what 0.8.26 drifted from its own table figure, so those cells stay.
+  On babashka one row moved: helitorus at 900 rings, 18.3 to 17.3 ms compute
+  and 8.4 to 8.0 draw. The Clojure and jank rows were not re-run. Both jolt
+  ports compile unchanged on 0.8.33, and `docs/guide/index.md` has the detail.
 - **The site builds with docs-engine v0.4.5.** v0.3.2 stopped building once
   `setup-jolt` installed jolt 0.8.26: its pinned `jolt-lang/time` has an
   unescaped quote in a namespace docstring, which jolt 0.8.25 and later refuse.
