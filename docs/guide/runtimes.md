@@ -87,6 +87,62 @@ writes.
 
 Needs `jolt` 0.8.0 or newer; the bindings are pinned by sha.
 
+## A plain loop, outside the games
+
+In December 2026 Michiel Borkent posted a chart in the Clojurians Slack
+([#babashka](https://clojurians.slack.com/archives/CLX41ASCS/p1796496124965149))
+showing SCI's loop performance across every babashka release since mid-2022,
+best of five runs on an Apple M4 Max. Loop and long arithmetic had just got
+faster in SCI, and master was down to 114 ms from 188 in the latest release.
+The form it times:
+
+```clojure
+(loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val))
+```
+
+Here is the same form, run through `time` and best of five again, on this
+repo's M1 Pro:
+
+![A 10-million-iteration loop on jolt and three babashka releases](../demos/loop-benchmark.svg)
+
+| runtime | best of 5, M1 Pro | his chart, M4 Max |
+|---|---|---|
+| jolt 0.8.33 | 18.1 ms | |
+| babashka 1.13.230 | 316 ms | |
+| babashka 1.13.220 | 327 ms | 189 ms (1.13.219) |
+| babashka 1.12.196 | 614 ms | 346 ms |
+
+```sh
+$ jolt -e '(time (loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val)))'
+"Elapsed time: 18.12 msecs"
+10000000
+```
+
+1.13.230 is the latest release as of this measurement, and his chart stops at
+1.13.226 before master, so it has no bar of its own there. Against 1.13.220 it
+came out faster in all ten interleaved pairs, by about 4%. The master build
+with the new SCI speedup wasn't measured here.
+
+The two older babashka rows are there to place the machine. Both come out
+about 1.75 times his figure, so the gap is the hardware and the same ratio
+holds across versions. jolt compiles the loop to native code through Chez
+Scheme while babashka interprets it, and that accounts for most of the 17x
+against 1.13.230. Passing the count in from the command line instead of
+writing it as a literal gave the same 18 ms, and ten times the count took ten
+times as long (190 ms), so nothing was folded away at compile time.
+
+One trap turned up while measuring this. Run from a directory outside
+`~/dev`, the `bb` on the path resolved through mise to the global 1.12.196
+rather than 1.13.220, and printed 620 ms. Check `bb --version` from the
+directory you time in.
+
+The rows live at the top of `scripts/loop_chart.clj`, so after a re-measure
+edit them along with the table and redraw the chart:
+
+```sh
+bb scripts/loop_chart.clj docs/demos/loop-benchmark.svg
+```
+
 ## One layout note that applies to all four
 
 raylib declares `Matrix` as `m0 m4 m8 m12` then `m1 m5 m9 m13`, so in

@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A plain-loop timing in `docs/guide/runtimes.md`, with a chart.** Michiel
+  Borkent's SCI loop benchmark, `(loop [val 0 cnt 10000000] ...)`, run on
+  jolt 0.8.33: 18.1 ms best of five on an M1 Pro, against 316 ms for
+  babashka 1.13.230 on the same machine. `scripts/loop_chart.clj` draws
+  `docs/demos/loop-benchmark.svg` from the measured rows.
+
 ### Changed
 
 - **jolt ports re-measured on jolt 0.8.33, babashka ports on 1.13.230.**
