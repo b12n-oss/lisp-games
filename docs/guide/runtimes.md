@@ -163,8 +163,18 @@ One trap turned up while measuring this. Run from a directory outside
 rather than 1.13.220, and printed 620 ms. Check `bb --version` from the
 directory you time in.
 
-The rows live at the top of `scripts/loop_chart.clj`, so after a re-measure
-edit them along with the table and redraw the chart:
+To re-measure, `scripts/loop_round.sh` runs the interleaved rounds and prints
+the best and worst per runtime, with the load average beside each round. It
+needs `clojure`, `jank` and `jolt` on the path. `BB_BINS` takes the babashka
+binaries to compare, and without it the script uses whichever `bb` the current
+directory resolves to:
+
+```sh
+BB_BINS="/path/to/bb-1.13.230 /path/to/bb-1.12.196" scripts/loop_round.sh 10
+```
+
+Then copy the best row into the table above and into `rows` at the top of
+`scripts/loop_chart.clj`, and redraw the chart:
 
 ```sh
 bb scripts/loop_chart.clj docs/demos/loop-benchmark.svg

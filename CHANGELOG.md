@@ -13,8 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   four runtimes, best of ten interleaved fresh processes on an M1 Pro:
   Clojure 1.12.3 8.2 ms, jank at `-O3` 13.0 ms, jolt 0.8.33 17.8 ms and
   babashka 1.13.230 312 ms. The machine was under load from another job, and
-  the page says so. `scripts/loop_chart.clj` draws
-  `docs/demos/loop-benchmark.svg` from the measured rows.
+  the page says so. `scripts/loop_round.sh` takes the
+  measurements and `scripts/loop_chart.clj` draws
+  `docs/demos/loop-benchmark.svg` from them.
 
 ### Changed
 
