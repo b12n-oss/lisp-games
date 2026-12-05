@@ -102,20 +102,18 @@ The form it times:
 
 Here is the same form on all four runtimes in this repo, each run as
 `(time ...)` in a fresh process, best of ten, on this repo's M1 Pro. The runs
-were interleaved, one of each runtime per round. Another job was running a
-self-test on the machine throughout, with the load average around 7
-on its ten cores, so treat these as figures from a busy machine. The ordering
-held in every round, but each row may sit a little above what a quiet machine
-would print:
+were interleaved, one of each runtime per round. jolt appears twice, once as
+plain code and once inside a `native` region, which is described below.
 
 ![A 10-million-iteration loop on Clojure, jank, jolt and three babashka releases](../demos/loop-benchmark.svg)
 
 | runtime | best of 10, M1 Pro | his chart, M4 Max |
 |---|---|---|
-| Clojure 1.12.3, JDK 25 | 8.2 ms | |
+| Clojure 1.12.3, JDK 25 | 8.1 ms | |
+| jolt 0.8.33, `native` region | 9.8 ms | |
 | jank 0.1-alpha, `-O3` | 13.0 ms | |
-| jolt 0.8.33 | 17.8 ms | |
-| babashka 1.13.230 | 312 ms | |
+| jolt 0.8.33 | 18.1 ms | |
+| babashka 1.13.230 | 311 ms | |
 | babashka 1.13.220 | 326 ms | 189 ms (1.13.219) |
 | babashka 1.12.196 | 604 ms | 346 ms |
 
@@ -144,19 +142,50 @@ loop. A few things are worth knowing before quoting the order:
 
 - **Clojure's figure is a cold JVM.** `clojure -M -e` compiles the form to
   bytecode and the JIT warms up during the timed loop, so fresh processes
-  ranged from 8.2 to 19.6 ms. Run eight times in one JVM, it settled at
+  ranged from 8.1 to 19.6 ms over two sets of rounds. Run eight times in one JVM, it settled at
   4.9 ms from the third run on.
 - **jank has to be run at `-O3`.** A plain `jank run` came out at 174 to
   182 ms, more than ten times slower, which is the same optimisation-level
   trap helitorus hit. The `-O3` figure is a JIT run with that flag, not an
   AOT binary.
 - **jolt compiles the loop through Chez Scheme** when it reads the form, so
-  there is no warm-up and its ten runs stayed between 17.8 and 19.3 ms.
+  there is no warm-up. Its runs stayed between 18.1 and 18.5 ms, apart from
+  one at 91 ms that the best of ten drops.
+
+yogthos pointed out that jolt can go further. `jolt.native` takes a block of
+numeric code, with its inputs typed, and compiles it to C:
+
+```clojure
+(require '[jolt.native :refer [native]])
+
+(defn f [n]
+  (native [^long n]
+    (loop [val 0 cnt n] (if (pos? cnt) (recur (inc val) (dec cnt)) val))))
+```
+
+Under `jolt -e` or `jolt run`, jolt compiles the region with its built-in MIR
+JIT when `f` is defined, outside the timed call. That takes the loop from
+18.1 to 9.8 ms, which puts jolt just behind a cold JVM and ahead of jank.
+Long arithmetic inside a region still raises on overflow, as on the JVM, so
+`inc` keeps its check.
+
+A `jolt build` binary hands the same region to the system C compiler instead,
+and there the loop disappears. The binary printed 0.001 ms for both ten
+million and a hundred million iterations, because the compiler works out that
+the answer is just `n` and deletes the loop. That isn't a timing, so it has no
+row in the table.
 
 Each compiled runtime got the same check that nothing was folded away: the
 count was read at runtime rather than written as a literal, and ten times the
-count took ten times as long. jolt went from 18 to 190 ms, jank from 14 to
-145, and a warmed JVM from 4.9 to 51.
+count took ten times as long. jolt went from 18 to 190 ms, the jolt region
+under MIR from 10 to 100, jank from 14 to 145, and a warmed JVM from 4.9
+to 51.
+
+The machine wasn't quiet for any of this. Other jobs held the load average
+between 7 and 14 on its ten cores. Two separate sets of ten rounds still
+agreed within 2% on every row, because a single-threaded loop finds a free
+core and the load mostly shows up as the occasional slow outlier, which the
+best of ten drops.
 
 One trap turned up while measuring this. Run from a directory outside
 `~/dev`, the `bb` on the path resolved through mise to the global 1.12.196
