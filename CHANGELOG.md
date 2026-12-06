@@ -11,10 +11,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A ray tracer benchmark, `bench/ray/`.** A small tracer written in plain,
   map-heavy Clojure from "Ray Tracing in One Weekend" (CC0), runs unchanged on
   all four runtimes, and every render prints the same image checksum. Best of
-  five rounds at 100x60, 30 samples: jolt 2.49 s, Clojure 2.68 s, jank
-  4.57 s, babashka 11.74 s. The idea comes from Jeaye Wilkerson's post
-  "Tracing rays with jank", with no code taken. `scripts/ray_round.sh` measures it, and
-  `docs/guide/ray-benchmark.md` has the results and the caveats.
+  five rounds at 100x60, 30 samples: jolt 2.50 s, Clojure 2.85 s, jank
+  4.68 s, babashka 11.89 s. The idea comes from Jeaye Wilkerson's post
+  "Tracing rays with jank", with no code taken. `scripts/ray_round.sh`
+  measures it, and `docs/guide/ray-benchmark.md` has the results and the
+  caveats.
+- **A jolt native version of the ray tracer, `bench/ray/ray_native.clj`.** The
+  same algorithm over double arrays in `jolt.native` regions, with the same
+  arithmetic order, so it prints the same checksum. 0.164 s against plain
+  jolt's 2.50 s in the same rounds. It's a fifth column in
+  `scripts/ray_round.sh`, and `bench/ray/check_native.clj` checks its pixels
+  against `ray.cljc`.
 - `scripts/bar_chart.clj` replaces `scripts/loop_chart.clj` and draws either
   benchmark's chart from an EDN file of rows.
 - **A plain-loop timing in `docs/guide/runtimes.md`, with a chart.** Michiel

@@ -32,23 +32,28 @@ Best render out of five rounds, each round one fresh process per runtime that
 renders three times, on an Apple M1 Pro. 100x60 pixels, 30 samples per pixel,
 up to 10 bounces:
 
-![Best render per runtime: Clojure 2.7 s, jank 4.6 s, jolt 2.5 s, babashka 11.7 s](../demos/ray-benchmark.svg)
+![Best render per runtime: Clojure 2.9 s, jank 4.7 s, jolt 2.5 s, jolt with native regions 0.16 s, babashka 11.9 s](../demos/ray-benchmark.svg)
 
 | runtime | best | slowest round's best | best first render |
 |---|---|---|---|
-| jolt 0.8.33-64-g317dd9603 | 2.49 s | 2.52 s | 2.50 s |
-| Clojure 1.12.3, JDK 25 | 2.68 s | 2.98 s | 2.88 s |
-| jank 0.1-alpha, `-O3` | 4.57 s | 4.72 s | 4.92 s |
-| babashka 1.13.230 | 11.74 s | 11.90 s | 11.74 s |
+| jolt 0.8.33-64-g317dd9603, native regions | 0.164 s | 0.169 s | 0.164 s |
+| jolt 0.8.33-64-g317dd9603 | 2.50 s | 2.55 s | 2.51 s |
+| Clojure 1.12.3, JDK 25 | 2.85 s | 3.47 s | 3.03 s |
+| jank 0.1-alpha, `-O3` | 4.68 s | 5.12 s | 4.92 s |
+| babashka 1.13.230 | 11.89 s | 12.54 s | 11.91 s |
 
-All twenty processes printed the same image checksum, `1573463632`, so the four
-runtimes did the same work. A checksum can't say the picture is right, since a
+The first row is different code, written over double arrays in `jolt.native`
+regions, and it has [its own section](#jolt-with-native-regions) below. The
+other four run the same file.
+
+All twenty-five processes printed the same image checksum, `1573463632`, so
+every row computed the same image. A checksum can't say the picture is right, since a
 bug shared by all four would agree with itself, so the render above was checked
 by eye: the glass sphere shows the scene upside down and the metal one reflects
 its neighbours.
 
-jolt comes out first, just ahead of Clojure, with jank a little under twice
-their time and babashka about 4.7 times jolt's. That is close to the reverse of
+Of the four running the same code, jolt comes out first, ahead of Clojure,
+with jank 1.6 to 1.9 times their time and babashka about 4.8 times jolt's. That is close to the reverse of
 the [loop benchmark](runtimes.md), where Clojure and jank were both well ahead
 of plain jolt. A tight loop over longs rewards a JIT or a C++ compiler. This
 tracer spends its time allocating small maps and looking keywords up in them,
@@ -56,29 +61,52 @@ and Chez Scheme's allocator and collector seem to handle that well. Nobody
 profiled it, though. It's a guess from putting the two results side by side.
 
 The post's ordering differs too. jank ended up slightly faster than Clojure on
-Jeaye's tracer, and here it's 1.7 times slower. With a different program on a
+Jeaye's tracer, and here it's 1.6 times slower. With a different program on a
 different machine, and a Homebrew jank (`jank-0.1-alpha`) that nobody checked
 against the work the post describes, the two results don't contradict each
 other.
 
+## jolt with native regions
+
+`bench/ray/ray_native.clj` is the same tracer rewritten for jolt's
+`jolt.native` regions, which `jolt run` compiles to machine code with its MIR
+JIT when the file loads. A region can't hold maps, so the scene and camera that
+`ray.cljc` builds are flattened into double arrays and one region renders every
+pixel, with no allocation per ray. Its helpers repeat `ray.cljc`'s arithmetic
+in the same order, down to multiplying by `1/length` where `ray.cljc` does, and
+draw random numbers in the same sequence. `bench/ray/check_native.clj` checks
+that its linear colours equal `ray.cljc`'s bit for bit.
+
+It renders the benchmark in 0.164 s, about 15 times plain jolt's 2.50 s. Since
+it's different code, that row compares jolt with itself and nothing else. The
+other runtimes would get faster too if someone rewrote their tracer over
+primitive arrays, and nobody has.
+
+One trap came up writing it. Inside a region, `cond`, and an `if` or `when`
+with no else branch whose value is used, return `nil` without an error, so
+every `if` here that produces a value has both branches. That's filed as
+[burinc/jolt#78](https://github.com/burinc/jolt/issues/78).
+
 ## What to know before quoting it
 
-The jolt row is a development build, 64 commits past 0.8.33. On this render
-the 0.8.33 release was about 3% slower: three alternating pairs gave 2.60 to
-2.62 s for the release and 2.52 to 2.54 s for the build.
+Both jolt rows are a development build, 64 commits past 0.8.33. In a separate
+run of the plain tracer the 0.8.33 release was about 3% slower: three
+alternating pairs gave 2.60 to 2.62 s for the release and 2.52 to 2.54 s for
+the build.
 
 jank runs with `--eagerness eager`. Left to its default, jank compiles each
 function at `-O3` the first time it's called, and that put about 16 s of
 compiling inside the first timed render. Eager mode compiles at load, before
 the clock starts, so a jank process sits for about 20 s before its first render.
 
-The machine was busy, with other jobs holding the load average between 7 and 9.
-On the loop benchmark two sets of rounds at loads from 7 to 14 agreed within
-2%. Here each runtime's bests stayed within about 3% across rounds, except
-Clojure, whose bests ran from 2.68 to 2.98 s. That 11% spread is wider than
-the 8% between Clojure and jolt, so "just ahead" is about as far as the jolt
-lead goes. The "best first render" column is the fastest first render over the
-five rounds, and Clojure's sits 0.2 s above its best, inside that same spread.
+The machine was busy, with other jobs holding the load average between 9 and 15.
+Both jolt rows stayed within 3% across rounds, babashka within 6% and jank
+within 10%. Clojure's bests ran from 2.85 to 3.47 s, a 22% spread that comes
+mostly from one slow round, and that's wider than the 14% between Clojure and
+jolt. An earlier set of rounds at loads from 7 to 9 had Clojure at 2.68 s and
+the same order throughout. The "best first render" column is the fastest first
+render over the five rounds, and Clojure's sits 0.18 s above its best, inside
+that same spread.
 
 jank needed two small workarounds, both in ordinary Clojure that the other
 runtimes run the same way. A `loop` bound in a `let` inside another `loop`

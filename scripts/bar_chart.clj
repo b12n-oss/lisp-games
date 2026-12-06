@@ -16,7 +16,7 @@
 (def top 96) (def pitch 44) (def bar-h 22)
 (def H (+ top (* pitch (count rows)) 52))
 (defn sx [v] (+ x0 (* plot-w (/ v vmax))))
-(defn fmt [v] (if (< v 100) (format "%.1f" (double v)) (str (long v))))
+(defn fmt [v] (cond (< v 1) (format "%.2f" (double v)) (< v 100) (format "%.1f" (double v)) :else (str (long v))))
 (defn bar-path [x y w h]
   ;; square at the baseline, 4px rounded data end
   (let [r (min 4 (/ w 2))]

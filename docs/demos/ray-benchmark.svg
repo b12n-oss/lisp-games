@@ -1,23 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 324" width="720" height="324" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title id="t">A naive ray tracer on four Clojure runtimes</title>
-<desc id="d">Best render over 5 rounds on an Apple M1 Pro, lower is better. Clojure 1.12.3: 2.7 s. jank 0.1-alpha -O3: 4.6 s. jolt 0.8.33-64: 2.5 s. babashka 1.13.230: 11.7 s.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 368" width="720" height="368" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">A naive ray tracer on four Clojure runtimes, plus jolt native regions</title>
+<desc id="d">Best render over 5 rounds on an Apple M1 Pro, lower is better. Clojure 1.12.3: 2.9 s. jank 0.1-alpha -O3: 4.7 s. jolt 0.8.33-64: 2.5 s. jolt 0.8.33-64, native: 0.16 s. babashka 1.13.230: 11.9 s.</desc>
 <style>
 .bg{fill:#ffffff}.t1{fill:#191919}.t2{fill:#666666}.grid{stroke:#e6e6e6}.base{stroke:#999999}
 .jolt{fill:#257de0}.bb{fill:#f47230}.clj{fill:#00b894}.jank{fill:#f2a600}
 @media (prefers-color-scheme: dark){.bg{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#333333}.base{stroke:#666666}.jolt{fill:#338ced}.bb{fill:#e76624}.clj{fill:#00a888}.jank{fill:#d28e05}}
 </style>
-<rect class="bg" width="720" height="324" rx="8"/>
+<rect class="bg" width="720" height="368" rx="8"/>
 <text class="t1" x="24" y="38" font-size="18" font-weight="600">A naive ray tracer, 100x60 (lower is better)</text>
 <text class="t2" x="24" y="62" font-size="13" font-family="ui-monospace, Menlo, monospace">30 samples per pixel, 10 bounces, every vector a map</text>
 <text class="t2" x="24" y="82" font-size="13">Best render over 5 rounds, one fresh process each, Apple M1 Pro, December 2026</text>
-<line class="grid" x1="190.0" x2="190.0" y1="92" y2="272"/><text class="t2" x="190.0" y="290" font-size="12" text-anchor="middle">0</text>
-<line class="grid" x1="328.5" x2="328.5" y1="92" y2="272"/><text class="t2" x="328.5" y="290" font-size="12" text-anchor="middle">4</text>
-<line class="grid" x1="466.9" x2="466.9" y1="92" y2="272"/><text class="t2" x="466.9" y="290" font-size="12" text-anchor="middle">8</text>
-<line class="grid" x1="605.4" x2="605.4" y1="92" y2="272"/><text class="t2" x="605.4" y="290" font-size="12" text-anchor="middle">12</text>
-<text class="t2" x="415.0" y="310" font-size="12" text-anchor="middle">seconds</text>
-<g><title>Clojure 1.12.3: 2.7 s</title><text class="t1" x="178" y="122.5" font-size="13" text-anchor="end">Clojure 1.12.3</text><path class="clj" d="M190.0,107.0 H278.8 Q282.8,107.0 282.8,111.0 V125.0 Q282.8,129.0 278.8,129.0 H190.0 Z"/><text class="t1" x="290.8" y="122.5" font-size="13" font-weight="600">2.7 s</text></g>
-<g><title>jank 0.1-alpha -O3: 4.6 s</title><text class="t1" x="178" y="166.5" font-size="13" text-anchor="end">jank 0.1-alpha -O3</text><path class="jank" d="M190.0,151.0 H344.2 Q348.2,151.0 348.2,155.0 V169.0 Q348.2,173.0 344.2,173.0 H190.0 Z"/><text class="t1" x="356.2" y="166.5" font-size="13" font-weight="600">4.6 s</text></g>
-<g><title>jolt 0.8.33-64: 2.5 s</title><text class="t1" x="178" y="210.5" font-size="13" text-anchor="end">jolt 0.8.33-64</text><path class="jolt" d="M190.0,195.0 H272.2 Q276.2,195.0 276.2,199.0 V213.0 Q276.2,217.0 272.2,217.0 H190.0 Z"/><text class="t1" x="284.2" y="210.5" font-size="13" font-weight="600">2.5 s</text></g>
-<g><title>babashka 1.13.230: 11.7 s</title><text class="t1" x="178" y="254.5" font-size="13" text-anchor="end">babashka 1.13.230</text><path class="bb" d="M190.0,239.0 H592.4 Q596.4,239.0 596.4,243.0 V257.0 Q596.4,261.0 592.4,261.0 H190.0 Z"/><text class="t1" x="604.4" y="254.5" font-size="13" font-weight="600">11.7 s</text></g>
-<line class="base" x1="190" x2="190" y1="92" y2="272"/>
+<line class="grid" x1="190.0" x2="190.0" y1="92" y2="316"/><text class="t2" x="190.0" y="334" font-size="12" text-anchor="middle">0</text>
+<line class="grid" x1="328.5" x2="328.5" y1="92" y2="316"/><text class="t2" x="328.5" y="334" font-size="12" text-anchor="middle">4</text>
+<line class="grid" x1="466.9" x2="466.9" y1="92" y2="316"/><text class="t2" x="466.9" y="334" font-size="12" text-anchor="middle">8</text>
+<line class="grid" x1="605.4" x2="605.4" y1="92" y2="316"/><text class="t2" x="605.4" y="334" font-size="12" text-anchor="middle">12</text>
+<text class="t2" x="415.0" y="354" font-size="12" text-anchor="middle">seconds</text>
+<g><title>Clojure 1.12.3: 2.9 s</title><text class="t1" x="178" y="122.5" font-size="13" text-anchor="end">Clojure 1.12.3</text><path class="clj" d="M190.0,107.0 H284.7 Q288.7,107.0 288.7,111.0 V125.0 Q288.7,129.0 284.7,129.0 H190.0 Z"/><text class="t1" x="296.7" y="122.5" font-size="13" font-weight="600">2.9 s</text></g>
+<g><title>jank 0.1-alpha -O3: 4.7 s</title><text class="t1" x="178" y="166.5" font-size="13" text-anchor="end">jank 0.1-alpha -O3</text><path class="jank" d="M190.0,151.0 H348.0 Q352.0,151.0 352.0,155.0 V169.0 Q352.0,173.0 348.0,173.0 H190.0 Z"/><text class="t1" x="360.0" y="166.5" font-size="13" font-weight="600">4.7 s</text></g>
+<g><title>jolt 0.8.33-64: 2.5 s</title><text class="t1" x="178" y="210.5" font-size="13" text-anchor="end">jolt 0.8.33-64</text><path class="jolt" d="M190.0,195.0 H272.5 Q276.5,195.0 276.5,199.0 V213.0 Q276.5,217.0 272.5,217.0 H190.0 Z"/><text class="t1" x="284.5" y="210.5" font-size="13" font-weight="600">2.5 s</text></g>
+<g><title>jolt 0.8.33-64, native: 0.16 s</title><text class="t1" x="178" y="254.5" font-size="13" text-anchor="end">jolt 0.8.33-64, native</text><path class="jolt" d="M190.0,239.0 H192.8 Q195.7,239.0 195.7,241.8 V258.2 Q195.7,261.0 192.8,261.0 H190.0 Z"/><text class="t1" x="203.7" y="254.5" font-size="13" font-weight="600">0.16 s</text></g>
+<g><title>babashka 1.13.230: 11.9 s</title><text class="t1" x="178" y="298.5" font-size="13" text-anchor="end">babashka 1.13.230</text><path class="bb" d="M190.0,283.0 H597.6 Q601.6,283.0 601.6,287.0 V301.0 Q601.6,305.0 597.6,305.0 H190.0 Z"/><text class="t1" x="609.6" y="298.5" font-size="13" font-weight="600">11.9 s</text></g>
+<line class="base" x1="190" x2="190" y1="92" y2="316"/>
 </svg>
