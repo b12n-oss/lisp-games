@@ -15,8 +15,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   babashka 1.13.230 311 ms. jolt also runs it inside a `jolt.native` region,
   at 9.8 ms under the MIR JIT. A `jolt build` binary has no figure, because
   the C compiler deletes this loop. `scripts/loop_round.sh` takes the
-  measurements and `scripts/loop_chart.clj` draws
-  `docs/demos/loop-benchmark.svg` from them.
+  measurements and `scripts/bar_chart.clj` draws
+  `docs/demos/loop-benchmark.svg` from the rows in
+  `docs/demos/loop-benchmark.edn`.
 
 ### Changed
 

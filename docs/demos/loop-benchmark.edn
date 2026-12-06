@@ -1,0 +1,19 @@
+;; Rows for docs/demos/loop-benchmark.svg. After a re-measure with
+;; scripts/loop_round.sh, edit :rows, then redraw:
+;;   bb scripts/bar_chart.clj docs/demos/loop-benchmark.edn docs/demos/loop-benchmark.svg
+{:title    "A 10-million-iteration loop on four Clojure runtimes"
+ :heading  "A 10-million-iteration loop (lower is better)"
+ :code     "(loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val))"
+ :subtitle "Best of 10 runs, one fresh process each, Apple M1 Pro, December 2026"
+ :desc     "Best of 10 runs on an Apple M1 Pro, lower is better."
+ :unit     "ms"
+ :axis     "milliseconds"
+ :vmax     700
+ :ticks    [0 200 400 600]
+ :rows     [["Clojure 1.12.3"      :clj  8.1]
+            ["jolt 0.8.33, native" :jolt 9.8]
+            ["jank 0.1-alpha -O3"  :jank 13.0]
+            ["jolt 0.8.33"         :jolt 18.1]
+            ["babashka 1.13.230"   :bb   311]
+            ["babashka 1.13.220"   :bb   326]
+            ["babashka 1.12.196"   :bb   604]]}

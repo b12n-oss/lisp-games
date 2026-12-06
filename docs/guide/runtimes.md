@@ -208,11 +208,11 @@ directory resolves to:
 BB_BINS="/path/to/bb-1.13.230 /path/to/bb-1.12.196" scripts/loop_round.sh 10
 ```
 
-Then copy the best row into the table above and into `rows` at the top of
-`scripts/loop_chart.clj`, and redraw the chart:
+Then copy the best row into the table above and into `:rows` in
+`docs/demos/loop-benchmark.edn`, and redraw the chart:
 
 ```sh
-bb scripts/loop_chart.clj docs/demos/loop-benchmark.svg
+bb scripts/bar_chart.clj docs/demos/loop-benchmark.edn docs/demos/loop-benchmark.svg
 ```
 
 ## One layout note that applies to all four
