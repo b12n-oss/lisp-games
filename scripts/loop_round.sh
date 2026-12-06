@@ -25,7 +25,10 @@ F='(time (loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) v
 FN="(require '[jolt.native :refer [native]]) (defn f [n] (native [^long n] (loop [val 0 cnt n] (if (pos? cnt) (recur (inc val) (dec cnt)) val)))) (time (f 10000000))"
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT INT TERM
+# zsh runs a string trap on INT or TERM and then carries on, so cleanup goes on
+# EXIT and an interrupt exits outright rather than finishing with no results.
+trap 'rm -rf "$work"' EXIT
+trap 'print -u2 "interrupted"; exit 130' INT TERM
 # Clojure reads deps.edn from the cwd, so pin it here rather than inherit one.
 print '{:deps {org.clojure/clojure {:mvn/version "1.12.3"}}}' > $work/deps.edn
 print -r -- "$F" > $work/loop.jank
@@ -49,6 +52,7 @@ for i in $(seq $rounds); do
   print "$line" | tee -a $out
 done
 
+if [[ ! -s $out ]]; then print "FAIL no rounds were recorded"; exit 1; fi
 cols=$(( 5 + ${#bbs} ))
 for which in best worst; do
   printf '%-6s' "$which:"
