@@ -89,8 +89,9 @@ every `if` here that produces a value has both branches. The `nil` from an `if`
 with no else branch is deliberate in jolt, and
 [jolt-lang/jolt#2132](https://github.com/jolt-lang/jolt/issues/2132) asks
 whether using its value should be a compile error. A fix so that `cond` ending
-in `true` or `:else` returns its value is
-[jolt-lang/jolt#2133](https://github.com/jolt-lang/jolt/pull/2133), not merged
+in `true` or `:else` returns its value went into jolt's `main` on 2026-12-06 as
+[jolt-lang/jolt#2134](https://github.com/jolt-lang/jolt/pull/2134), from
+[#2133](https://github.com/jolt-lang/jolt/pull/2133), and isn't in a release
 yet.
 
 ## What to know before quoting it
