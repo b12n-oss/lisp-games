@@ -16,6 +16,7 @@ a couple of minutes.
 | [reading-the-numbers.md](reading-the-numbers.md) | **Read this before quoting anything.** Modes, instance counts, and the four ways a measurement here has already been wrong. |
 | [helitorus.md](helitorus.md) | A helix around a torus. Arithmetic over primitive buffers. |
 | [mesh-instancing.md](mesh-instancing.md) | Ten thousand cubes in one draw call. Marshalling into foreign memory. |
+| [ray-benchmark.md](ray-benchmark.md) | A naive, map-heavy ray tracer on all four runtimes, where jolt comes out first. |
 | [runtimes.md](runtimes.md) | One section per runtime: how it reaches C, and what it will not carry. |
 | [architecture.md](architecture.md) | Eight standalone projects, one registry, and why nothing is shared. |
 | [contributing.md](contributing.md) | The gate, the credit rule, and what a measurement has to state. |

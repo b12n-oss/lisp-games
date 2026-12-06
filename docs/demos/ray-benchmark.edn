@@ -1,0 +1,17 @@
+;; Rows for docs/demos/ray-benchmark.svg, from scripts/ray_round.sh 5 on
+;; 2026-12-06. Rows stay in runtime order (Clojure, jank, jolt, babashka), not
+;; speed order: jank's yellow beside babashka's orange fails the palette check.
+;;   bb scripts/bar_chart.clj docs/demos/ray-benchmark.edn docs/demos/ray-benchmark.svg
+{:title    "A naive ray tracer on four Clojure runtimes"
+ :heading  "A naive ray tracer, 100x60 (lower is better)"
+ :code     "30 samples per pixel, 10 bounces, every vector a map"
+ :subtitle "Best render over 5 rounds, one fresh process each, Apple M1 Pro, December 2026"
+ :desc     "Best render over 5 rounds on an Apple M1 Pro, lower is better."
+ :unit     "s"
+ :axis     "seconds"
+ :vmax     13
+ :ticks    [0 4 8 12]
+ :rows     [["Clojure 1.12.3"      :clj  2.68]
+            ["jank 0.1-alpha -O3"  :jank 4.57]
+            ["jolt 0.8.33-64"      :jolt 2.49]
+            ["babashka 1.13.230"   :bb   11.74]]}

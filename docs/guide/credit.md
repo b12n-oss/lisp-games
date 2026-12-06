@@ -57,6 +57,16 @@ each source file is that marking. What was altered here is the run arguments,
 the `spin` mode, and in the jank port the choice to compute the matrices in
 jank rather than through raymath.
 
+## The ray benchmark
+
+`bench/ray/` isn't a port of anyone's code. Its algorithm follows **Peter
+Shirley**'s ["Ray Tracing in One Weekend"](https://raytracing.github.io/),
+which is CC0. The idea of timing a naive, map-heavy tracer across runtimes is
+**Jeaye Wilkerson**'s, from his post
+["Tracing rays with jank"](https://jank-lang.org/blog/2026-06-01-optimization/).
+His tracer has no licence, so none of its code was used. `NOTICE.md` has the
+CC0 text.
+
 ## raylib
 
 Every port links against [raylib](https://www.raylib.com), zlib/libpng

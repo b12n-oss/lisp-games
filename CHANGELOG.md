@@ -8,6 +8,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **A ray tracer benchmark, `bench/ray/`.** A small tracer written in plain,
+  map-heavy Clojure from "Ray Tracing in One Weekend" (CC0), runs unchanged on
+  all four runtimes, which render byte-identical images. Best of five rounds
+  at 100x60, 30 samples: jolt 2.49 s, Clojure 2.68 s, jank 4.57 s, babashka
+  11.74 s. The idea comes from Jeaye Wilkerson's post "Tracing rays with
+  jank", with no code taken. `scripts/ray_round.sh` measures it, and
+  `docs/guide/ray-benchmark.md` has the results and the caveats.
+- `scripts/bar_chart.clj` replaces `scripts/loop_chart.clj` and draws either
+  benchmark's chart from an EDN file of rows.
 - **A plain-loop timing in `docs/guide/runtimes.md`, with a chart.** Michiel
   Borkent's SCI loop benchmark, `(loop [val 0 cnt 10000000] ...)`, run on all
   four runtimes, best of ten interleaved fresh processes on an M1 Pro:

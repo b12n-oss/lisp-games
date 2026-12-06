@@ -6,17 +6,17 @@
 #
 #   scripts/ray_round.sh [rounds]                         # default 3
 #   BB_BINS="/path/to/bb-new /path/to/bb-old" scripts/ray_round.sh
-#   RAY="100 60 10 10" scripts/ray_round.sh               # width height samples depth
+#   RAY="100 60 30 10" scripts/ray_round.sh               # width height samples depth
 #
 # Each round runs every runtime once, in a fresh process that renders RUNS
-# times (default 5). Per runtime it keeps the first render, which on the JVM
+# times (default 3). Per runtime it keeps the first render, which on the JVM
 # includes JIT warm-up, and the best. jank runs with --eagerness eager so its
 # -O3 compile happens at load, outside the timed renders. Every render must
 # print the same checksum; any mismatch is a FAIL and exit 1.
 set -u
 rounds=${1:-3}
-ray=(${=RAY:-100 60 10 10})
-runs=${RUNS:-5}
+ray=(${=RAY:-100 60 30 10})
+runs=${RUNS:-3}
 # Resolve the default bb before the cd below: a mise shim picks its version
 # from the cwd.
 bbs=(${=BB_BINS:-$({ mise which bb || command -v bb } 2>/dev/null)})

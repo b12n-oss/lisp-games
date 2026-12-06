@@ -32,6 +32,14 @@ draw call carrying two structs by value and a block of foreign memory. Its
 `spin` mode is the one to compare runtimes with, since the faithful `static`
 mode measures your GPU. See [mesh-instancing/README.md](mesh-instancing/README.md).
 
+## Benchmarks
+
+Beside the games, `bench/ray/` is a small ray tracer written in plain,
+map-heavy Clojure, timed on all four runtimes the way Jeaye Wilkerson's post
+"Tracing rays with jank" times Clojure against jank. The algorithm is from
+Peter Shirley's "Ray Tracing in One Weekend" (CC0). Results are in
+[docs/guide/ray-benchmark.md](docs/guide/ray-benchmark.md).
+
 ## Layout
 
 One directory per game, then one per runtime inside it:
