@@ -8,7 +8,7 @@
 </style>
 <rect class="bg" width="720" height="368" rx="8"/>
 <text class="t1" x="24" y="38" font-size="18" font-weight="600">A naive ray tracer, 100x60 (lower is better)</text>
-<text class="t2" x="24" y="62" font-size="13" font-family="ui-monospace, Menlo, monospace">30 samples per pixel, 10 bounces, every vector a map</text>
+<text class="t2" x="24" y="62" font-size="13" font-family="ui-monospace, Menlo, monospace">30 samples per pixel, 10 bounces, every vector a map except in the native row</text>
 <text class="t2" x="24" y="82" font-size="13">Best render over 5 rounds, one fresh process each, Apple M1 Pro, December 2026</text>
 <line class="grid" x1="190.0" x2="190.0" y1="92" y2="316"/><text class="t2" x="190.0" y="334" font-size="12" text-anchor="middle">0</text>
 <line class="grid" x1="328.5" x2="328.5" y1="92" y2="316"/><text class="t2" x="328.5" y="334" font-size="12" text-anchor="middle">4</text>

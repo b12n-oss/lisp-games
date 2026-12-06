@@ -31,10 +31,15 @@
        (ray/checksum (ray-native/render-native
                       {:width 8 :height 5 :samples 2 :depth 4 :seed 7})))
 
-;; Every pixel equal to ray.cljc's, on a render big enough to reach all three
-;; materials and the sky.
-(let [o {:width 24 :height 14 :samples 4 :depth 6 :seed 3}]
-  (check "same-pixels" true (= (ray/render o) (ray-native/render-native o))))
+;; Every linear colour equal to ray.cljc's, compared as doubles before they are
+;; turned into bytes, so a drift in the last bits fails too. The small render
+;; reaches all three materials and the sky; the benchmark-size one also reaches
+;; a metal ray being absorbed, which the small one never does.
+(defn raw [o] (vec (mapcat (fn [c] [(:x c) (:y c) (:z c)]) (ray/render-raw o))))
+
+(doseq [[name o] [["same-colours-small" {:width 24 :height 14 :samples 4 :depth 6 :seed 3}]
+                  ["same-colours-bench" {:width 100 :height 60 :samples 30 :depth 10 :seed 7}]]]
+  (check name true (= (raw o) (vec (ray-native/render-raw-native o)))))
 
 (println (if (zero? @failures) "ALL PASS" (str @failures " FAILED")))
 (when (pos? @failures) (System/exit 1))

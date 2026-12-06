@@ -48,7 +48,7 @@ other four run the same file.
 
 All twenty-five processes printed the same image checksum, `1573463632`, so
 every row computed the same image. A checksum can't say the picture is right, since a
-bug shared by all four would agree with itself, so the render above was checked
+bug shared by all five would agree with itself, so the render above was checked
 by eye: the glass sphere shows the scene upside down and the metal one reflects
 its neighbours.
 
@@ -75,17 +75,23 @@ JIT when the file loads. A region can't hold maps, so the scene and camera that
 pixel, with no allocation per ray. Its helpers repeat `ray.cljc`'s arithmetic
 in the same order, down to multiplying by `1/length` where `ray.cljc` does, and
 draw random numbers in the same sequence. `bench/ray/check_native.clj` checks
-that its linear colours equal `ray.cljc`'s bit for bit.
+that its linear colours equal `ray.cljc`'s bit for bit, before they become
+bytes, on a small render and on the benchmark-size one.
 
-It renders the benchmark in 0.164 s, about 15 times plain jolt's 2.50 s. Since
-it's different code, that row compares jolt with itself and nothing else. The
-other runtimes would get faster too if someone rewrote their tracer over
-primitive arrays, and nobody has.
+It renders the benchmark in 0.164 s, about 15 times faster than plain jolt's
+2.50 s. Since it's different code, that row compares jolt with itself and
+nothing else. Nobody has rewritten the tracer over primitive arrays for the
+other runtimes, and they'd likely speed up too.
 
 One trap came up writing it. Inside a region, `cond`, and an `if` or `when`
 with no else branch whose value is used, return `nil` without an error, so
-every `if` here that produces a value has both branches. That's filed as
-[burinc/jolt#78](https://github.com/burinc/jolt/issues/78).
+every `if` here that produces a value has both branches. The `nil` from an `if`
+with no else branch is deliberate in jolt, and
+[jolt-lang/jolt#2132](https://github.com/jolt-lang/jolt/issues/2132) asks
+whether using its value should be a compile error. A fix so that `cond` ending
+in `true` or `:else` returns its value is
+[jolt-lang/jolt#2133](https://github.com/jolt-lang/jolt/pull/2133), not merged
+yet.
 
 ## What to know before quoting it
 
@@ -99,7 +105,7 @@ function at `-O3` the first time it's called, and that put about 16 s of
 compiling inside the first timed render. Eager mode compiles at load, before
 the clock starts, so a jank process sits for about 20 s before its first render.
 
-The machine was busy, with other jobs holding the load average between 9 and 15.
+The machine was busy, with other jobs holding the load average between 8.8 and 15.3.
 Both jolt rows stayed within 3% across rounds, babashka within 6% and jank
 within 10%. Clojure's bests ran from 2.85 to 3.47 s, a 22% spread that comes
 mostly from one slow round, and that's wider than the 14% between Clojure and
@@ -138,7 +144,8 @@ BB_BINS="/path/to/bb-1.13.230" scripts/ray_round.sh 5
 
 `RAY="width height samples depth"` changes the render, and `RUNS` the renders
 per process. Each runtime's own command, and the checks, are at the top of
-`bench/ray/main.cljc` and `bench/ray/check.cljc`. To redraw the chart, edit
+`bench/ray/main.cljc` and `bench/ray/check.cljc`, and the native version's are
+in `bench/ray/main_native.clj` and `bench/ray/check_native.clj`. To redraw the chart, edit
 `:rows` in `docs/demos/ray-benchmark.edn`, then:
 
 ```sh

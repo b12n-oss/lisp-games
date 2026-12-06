@@ -2,7 +2,8 @@
 # Times bench/ray, a naive ray tracer written from "Ray Tracing in One
 # Weekend" (Peter Shirley, CC0) in the style of Jeaye Wilkerson's post
 # "Tracing rays with jank", on Clojure, jank (-O3), jolt, jolt with its hot
-# path in jolt.native regions, and one or more babashka binaries. docs/guide/ray-benchmark.md has the results.
+# path in jolt.native regions, and one or more babashka binaries.
+# docs/guide/ray-benchmark.md has the results.
 #
 #   scripts/ray_round.sh [rounds]                         # default 3
 #   BB_BINS="/path/to/bb-new /path/to/bb-old" scripts/ray_round.sh
