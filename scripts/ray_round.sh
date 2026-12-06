@@ -1,8 +1,8 @@
 #!/bin/zsh
 # Times bench/ray, a naive ray tracer written from "Ray Tracing in One
 # Weekend" (Peter Shirley, CC0) in the style of Jeaye Wilkerson's post
-# "Tracing rays with jank", on Clojure, jank (-O3), jolt and one or more
-# babashka binaries. docs/guide/ray-benchmark.md has the results.
+# "Tracing rays with jank", on Clojure, jank (-O3), jolt, jolt with its hot
+# path in jolt.native regions, and one or more babashka binaries. docs/guide/ray-benchmark.md has the results.
 #
 #   scripts/ray_round.sh [rounds]                         # default 3
 #   BB_BINS="/path/to/bb-new /path/to/bb-old" scripts/ray_round.sh
@@ -29,7 +29,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 trap 'print -u2 "interrupted"; exit 130' INT TERM
 
-names=(clojure jank "jolt-$(jolt --version | awk '{print $2}' | tr -d v)")
+jv=$(jolt --version | awk '{print $2}' | tr -d v)
+# jolt-<ver>-native times bench/ray/main_native.clj: the same pixels from
+# different code, the hot path in jolt.native regions over double arrays.
+names=(clojure jank "jolt-$jv" "jolt-$jv-native")
 for b in $bbs; do names+=("bb-$($b --version | awk '{print $2}' | tr -d v)"); done
 
 run_one() {  # $1 = index into names
@@ -38,7 +41,8 @@ run_one() {  # $1 = index into names
     1) clojure -M main.cljc $ray $runs $out ;;
     2) jank --module-path . -O3 --eagerness eager run main.cljc -- $ray $runs $out ;;
     3) jolt run main.cljc $ray $runs $out ;;
-    *) ${bbs[$((i-3))]} -cp . main.cljc $ray $runs $out ;;
+    4) jolt run main_native.clj $ray $runs $out ;;
+    *) ${bbs[$((i-4))]} -cp . main.cljc $ray $runs $out ;;
   esac 2>&1
 }
 
