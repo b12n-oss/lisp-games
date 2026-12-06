@@ -10,9 +10,12 @@
 ;; and writes the last run's image to out.ppm.
 ;;
 ;;   cd bench/ray && clojure -M main.cljc 100 60 10 10 5 /tmp/ray.ppm
-;;   cd bench/ray && jank --module-path . -O3 run main.cljc -- 100 60 10 10 5 /tmp/ray.ppm
+;;   cd bench/ray && jank --module-path . -O3 --eagerness eager run main.cljc -- 100 60 10 10 5 /tmp/ray.ppm
 ;;   cd bench/ray && jolt run main.cljc 100 60 10 10 5 /tmp/ray.ppm
 ;;   cd bench/ray && bb -cp . main.cljc 100 60 10 10 5 /tmp/ray.ppm
+;;
+;; jank needs --eagerness eager here: by default it compiles each function the
+;; first time it runs, which puts about 16 s of compiling inside run 1.
 (require 'ray)
 
 (defn now-ns [] #?(:jank (current-time) :default (System/nanoTime)))

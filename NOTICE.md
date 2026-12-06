@@ -118,7 +118,7 @@ The benchmark's shape, naive map-based Clojure timed across runtimes, comes
 from **Jeaye Wilkerson**'s post
 ["Tracing rays with jank"](https://jank-lang.org/blog/2026-06-01-optimization/)
 (2026-06-01), which times his own tracer on Clojure and jank. His tracer is
-published without a licence, so **no code was taken from it**. This one was
+published without a licence, so no code was taken from it. This one was
 written from the book instead, and its numbers are not comparable to his.
 
 ```

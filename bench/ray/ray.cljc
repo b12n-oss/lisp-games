@@ -10,8 +10,9 @@
 ;;
 ;; Deliberately naive: every vector, ray, sphere and hit is a map. Two rules
 ;; keep the four runtimes rendering identical pixels:
-;;   - every number is a double; (/ 1 3) is a ratio on three of the runtimes
-;;     and 0 on jank, so no long ever meets a division;
+;;   - no long ever meets a division: (/ 1 3) is a ratio on three of the
+;;     runtimes and 0 on jank. Every quantity in the geometry is a double;
+;;     longs appear only as loop counters, the LCG state and the checksum;
 ;;   - the maths is + - * / and sqrt only, which IEEE 754 pins exactly, and the
 ;;     random numbers come from a seeded LCG threaded through by hand.
 (ns ray)

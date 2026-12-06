@@ -24,7 +24,10 @@ here=${0:A:h}
 cd $here/../bench/ray
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT INT TERM
+# zsh runs a string trap on INT or TERM and then carries on, so cleanup goes on
+# EXIT and an interrupt exits outright rather than finishing with no results.
+trap 'rm -rf "$work"' EXIT
+trap 'print -u2 "interrupted"; exit 130' INT TERM
 
 names=(clojure jank "jolt-$(jolt --version | awk '{print $2}' | tr -d v)")
 for b in $bbs; do names+=("bb-$($b --version | awk '{print $2}' | tr -d v)"); done
@@ -65,6 +68,7 @@ for n in $names; do
     END {printf "%-14s %10s %10s %10s %s\n", n, f, best, worst, sum}'
 done
 
+if [[ ! -s $work/all.txt ]]; then print "FAIL no results were recorded"; exit 1; fi
 sums=$(awk '{print $4}' $work/all.txt | sort -u)
 if [[ $(print -r -- $sums | wc -l | tr -d ' ') != 1 ]]; then
   print "FAIL checksums differ:"; awk '{print $1, $4}' $work/all.txt | sort -u; exit 1

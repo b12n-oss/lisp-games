@@ -1,6 +1,9 @@
 ;; Checks for ray.cljc, the naive ray tracer behind the ray benchmark. The same
-;; file runs on Clojure, jank, jolt and babashka; see bench/ray/README.md.
-;; Prints PASS or FAIL per check and exits non-zero on any FAIL.
+;; file runs on Clojure, jank, jolt and babashka. Algorithm from "Ray Tracing in
+;; One Weekend" by Peter Shirley (CC0 1.0, see NOTICE.md); the benchmark's shape
+;; from Jeaye Wilkerson's post "Tracing rays with jank", with no code taken.
+;; docs/guide/ray-benchmark.md has the results. Prints PASS or FAIL per check
+;; and exits non-zero on any FAIL.
 ;;
 ;;   cd bench/ray && clojure -M check.cljc
 ;;   cd bench/ray && jank --module-path . -O3 run check.cljc
