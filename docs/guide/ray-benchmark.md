@@ -32,15 +32,15 @@ Best render out of five rounds, each round one fresh process per runtime that
 renders three times, on an Apple M1 Pro. 100x60 pixels, 30 samples per pixel,
 up to 10 bounces:
 
-![Best render per runtime: Clojure 2.9 s, jank 4.7 s, jolt 2.5 s, jolt with native regions 0.16 s, babashka 11.9 s](../demos/ray-benchmark.svg)
+![Best render per runtime: Clojure 2.8 s, jank 4.4 s, jolt 2.4 s, jolt with native regions 0.16 s, babashka 11.2 s](../demos/ray-benchmark.svg)
 
 | runtime | best | slowest round's best | best first render |
 |---|---|---|---|
-| jolt 0.8.33-64-g317dd9603, native regions | 0.164 s | 0.169 s | 0.164 s |
-| jolt 0.8.33-64-g317dd9603 | 2.50 s | 2.55 s | 2.51 s |
-| Clojure 1.12.3, JDK 25 | 2.85 s | 3.47 s | 3.03 s |
-| jank 0.1-alpha, `-O3` | 4.68 s | 5.12 s | 4.92 s |
-| babashka 1.13.230 | 11.89 s | 12.54 s | 11.91 s |
+| jolt 0.8.34, native regions | 0.161 s | 0.166 s | 0.161 s |
+| jolt 0.8.34 | 2.42 s | 2.54 s | 2.46 s |
+| Clojure 1.12.3, JDK 25 | 2.82 s | 2.99 s | 2.98 s |
+| jank 0.1-alpha, `-O3` | 4.43 s | 4.77 s | 4.95 s |
+| babashka 1.13.230 | 11.21 s | 11.55 s | 11.33 s |
 
 The first row is different code, written over double arrays in `jolt.native`
 regions, and it has [its own section](#jolt-with-native-regions) below. The
@@ -53,7 +53,7 @@ by eye: the glass sphere shows the scene upside down and the metal one reflects
 its neighbours.
 
 Of the four running the same code, jolt comes out first, ahead of Clojure,
-with jank 1.6 to 1.9 times their time and babashka about 4.8 times jolt's. That is close to the reverse of
+with jank 1.6 to 1.8 times their time and babashka about 4.6 times jolt's. That is close to the reverse of
 the [loop benchmark](runtimes.md), where Clojure and jank were both well ahead
 of plain jolt. A tight loop over longs rewards a JIT or a C++ compiler. This
 tracer spends its time allocating small maps and looking keywords up in them,
@@ -78,42 +78,46 @@ draw random numbers in the same sequence. `bench/ray/check_native.clj` checks
 that its linear colours equal `ray.cljc`'s bit for bit, before they become
 bytes, on a small render and on the benchmark-size one.
 
-It renders the benchmark in 0.164 s, about 15 times faster than plain jolt's
-2.50 s. Since it's different code, that row compares jolt with itself and
+It renders the benchmark in 0.161 s, about 15 times faster than plain jolt's
+2.42 s. Since it's different code, that row compares jolt with itself and
 nothing else. Nobody has rewritten the tracer over primitive arrays for the
 other runtimes, and they'd likely speed up too.
 
-One trap came up writing it. Inside a region, `cond`, and an `if` or `when`
-with no else branch whose value is used, return `nil` without an error, so
-every `if` here that produces a value has both branches. The `nil` from an `if`
-with no else branch is deliberate in jolt, and
-[jolt-lang/jolt#2132](https://github.com/jolt-lang/jolt/issues/2132) asks
-whether using its value should be a compile error. A fix so that `cond` ending
-in `true` or `:else` returns its value went into jolt's `main` on 2026-12-06 as
+One trap came up writing it. Before jolt 0.8.34, a `cond` inside a region,
+and an `if` or `when` with no else branch whose value is used, returned `nil`
+without an error, so every `if` here that produces a value has both branches.
+jolt 0.8.34 fixed both halves in
 [jolt-lang/jolt#2134](https://github.com/jolt-lang/jolt/pull/2134), from
-[#2133](https://github.com/jolt-lang/jolt/pull/2133), and isn't in a release
-yet.
+[#2133](https://github.com/jolt-lang/jolt/pull/2133). A `cond` that ends in
+`true` or `:else` now returns its value, and the render loop uses one, so
+`ray_native.clj` needs jolt 0.8.34 or newer. A
+one-armed `if` or `when` used for its value is a compile error that asks for an
+else, since a region has no nullable values to return.
 
 ## What to know before quoting it
 
-Both jolt rows are a development build, 64 commits past 0.8.33. In a separate
-run of the plain tracer the 0.8.33 release was about 3% slower: three
-alternating pairs gave 2.60 to 2.62 s for the release and 2.52 to 2.54 s for
-the build.
+Both jolt rows are the 0.8.34 release, built from its tag (`c9560a078`). The
+rounds before these ran on a development build 64 commits past 0.8.33 and
+gave 2.50 s plain and 0.164 s native, so 0.8.34 is about 3% and 2% faster.
+Clojure, jank and babashka didn't change between the two sets and still came
+out 1 to 6% faster, on a less loaded machine, so read jolt's gain as "no
+slower" rather than as a speed-up.
 
 jank runs with `--eagerness eager`. Left to its default, jank compiles each
 function at `-O3` the first time it's called, and that put about 16 s of
 compiling inside the first timed render. Eager mode compiles at load, before
 the clock starts, so a jank process sits for about 20 s before its first render.
 
-The machine was busy, with other jobs holding the load average between 8.8 and 15.3.
-Both jolt rows stayed within 3% across rounds, babashka within 6% and jank
-within 10%. Clojure's bests ran from 2.85 to 3.47 s, a 22% spread that comes
-mostly from one slow round, and that's wider than the 14% between Clojure and
-jolt. An earlier set of rounds at loads from 7 to 9 had Clojure at 2.68 s and
-the same order throughout. The "best first render" column is the fastest first
-render over the five rounds, and Clojure's sits 0.18 s above its best, inside
-that same spread.
+The machine was busy, with another job's test suite holding the load average
+between 4.9 and 6.9. babashka stayed within 3% across rounds, the native jolt
+row within 4%, plain jolt within 5%, Clojure within 7% and jank within 8%.
+Clojure's bests ran from 2.82 to 2.99 s, and the 16% between Clojure and jolt
+is wider than that, so the order held in every round. An earlier set of rounds
+at loads from 8.8 to 15.3 had Clojure's bests spread over 22% and the same
+order throughout. The "best first render" column is the fastest first render
+over the five rounds. Clojure's sits 0.16 s above its best, which is the JIT
+warming up. jank's fastest first render, 4.95 s, is slower than its best in
+every round.
 
 jank needed two small workarounds, both in ordinary Clojure that the other
 runtimes run the same way. A `loop` bound in a `let` inside another `loop`

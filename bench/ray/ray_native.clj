@@ -12,9 +12,9 @@
 ;; Schlick's power group left to right, and the random draws come in the same
 ;; sequence. check_native.clj compares the two pixel for pixel.
 ;;
-;; Inside a region, cond, and a one-armed if or when used for its value,
-;; return nil without an error (burinc/jolt#78), so every if that yields a
-;; value here has both branches.
+;; A region has no nullable values, so every if that yields a value here has
+;; both branches. From jolt 0.8.34 a one-armed if or when used for its value
+;; is a compile error, and a cond needs a catch-all (:else) to return one.
 (ns ray-native
   (:require [ray]
             [jolt.native :refer [native defnative]]))
@@ -218,10 +218,10 @@
                   inv (/ 1.0 (double samples))]
               (aset st 0 (mod seed 4294967296))
               (loop [j (dec height) i 0 k 0]
-                (if (< j 0)
-                  out
-                  (if (= i width)
-                    (recur (dec j) 0 k)
+                (cond
+                  (< j 0) out
+                  (= i width) (recur (dec j) 0 k)
+                  :else
                     (let [sum (loop [s 0 rx 0.0 gx 0.0 bx 0.0]
                                 (if (= s samples)
                                   (do (aset c 0 rx) (aset c 1 gx) (aset c 2 bx) 0)
@@ -237,7 +237,7 @@
                       (aset out k (* (aget c 0) inv))
                       (aset out (+ k 1) (* (aget c 1) inv))
                       (aset out (+ k 2) (* (aget c 2) inv))
-                      (recur j (inc i) (+ k 3))))))))))
+                      (recur j (inc i) (+ k 3)))))))))
 
 (defn render-native
   "Every pixel as [r g b] longs in 0..255, the same as ray/render."

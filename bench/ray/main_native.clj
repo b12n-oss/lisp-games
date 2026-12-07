@@ -10,7 +10,8 @@
 ;;   cd bench/ray && jolt run main_native.clj 100 60 10 10 5 /tmp/ray.ppm
 ;;
 ;; Under jolt run the regions are compiled by jolt's MIR JIT when this file
-;; loads, before the clock starts.
+;; loads, before the clock starts. Needs jolt 0.8.34 or newer, for cond in a
+;; region.
 (require 'ray 'ray-native)
 
 (defn tenth [ms] (/ (double (long (+ 0.5 (* 10.0 ms)))) 10.0))

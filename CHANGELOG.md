@@ -11,15 +11,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A ray tracer benchmark, `bench/ray/`.** A small tracer written in plain,
   map-heavy Clojure from "Ray Tracing in One Weekend" (CC0), runs unchanged on
   all four runtimes, and every render prints the same image checksum. Best of
-  five rounds at 100x60, 30 samples: jolt 2.50 s, Clojure 2.85 s, jank
-  4.68 s, babashka 11.89 s. The idea comes from Jeaye Wilkerson's post
+  five rounds at 100x60, 30 samples: jolt 0.8.34 2.42 s, Clojure 2.82 s,
+  jank 4.43 s, babashka 11.21 s. The idea comes from Jeaye Wilkerson's post
   "Tracing rays with jank", with no code taken. `scripts/ray_round.sh`
   measures it, and `docs/guide/ray-benchmark.md` has the results and the
   caveats.
 - **A jolt native version of the ray tracer, `bench/ray/ray_native.clj`.** The
   same algorithm over double arrays in `jolt.native` regions, with the same
-  arithmetic order, so it prints the same checksum. 0.164 s against plain
-  jolt's 2.50 s in the same rounds. It's a fifth column in
+  arithmetic order, so it prints the same checksum. 0.161 s against plain
+  jolt's 2.42 s in the same rounds. It's a fifth column in
   `scripts/ray_round.sh`, and `bench/ray/check_native.clj` checks its pixels
   against `ray.cljc`.
 - `scripts/bar_chart.clj` replaces `scripts/loop_chart.clj` and draws either
@@ -27,9 +27,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A plain-loop timing in `docs/guide/runtimes.md`, with a chart.** Michiel
   Borkent's SCI loop benchmark, `(loop [val 0 cnt 10000000] ...)`, run on all
   four runtimes, best of ten interleaved fresh processes on an M1 Pro:
-  Clojure 1.12.3 8.1 ms, jank at `-O3` 13.0 ms, jolt 0.8.33 18.1 ms and
-  babashka 1.13.230 311 ms. jolt also runs it inside a `jolt.native` region,
-  at 9.8 ms under the MIR JIT. A `jolt build` binary has no figure, because
+  Clojure 1.12.3 7.7 ms, jank at `-O3` 12.7 ms, jolt 0.8.34 17.5 ms and
+  babashka 1.13.230 302 ms. jolt also runs it inside a `jolt.native` region,
+  at 9.5 ms under the MIR JIT. A `jolt build` binary has no figure, because
   the C compiler deletes this loop. `scripts/loop_round.sh` takes the
   measurements and `scripts/bar_chart.clj` draws
   `docs/demos/loop-benchmark.svg` from the rows in
@@ -37,6 +37,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Both benchmarks re-measured on jolt 0.8.34.** Every row in both came out
+  1 to 6% faster than the earlier 0.8.33 rounds, the runtimes that didn't
+  change included, so the docs read jolt's gain as a quieter machine. The
+  native ray tracer's render loop is a `cond` now, which 0.8.34 compiles
+  correctly in a region (jolt-lang/jolt#2134).
 - **jolt ports re-measured on jolt 0.8.33, babashka ports on 1.13.230.**
   Paired against 0.8.26 and 1.13.220 the same way, three interleaved runs per
   configuration. On jolt, `spin` build fell from 28.2 to 10.4 ms at 10000
