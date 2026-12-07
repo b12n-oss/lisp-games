@@ -11,9 +11,9 @@
  :vmax     700
  :ticks    [0 200 400 600]
  :rows     [["Clojure 1.12.3"      :clj  7.7]
-            ["jolt 0.8.34, native" :jolt 9.5]
-            ["jank 0.1-alpha -O3"  :jank 12.7]
-            ["jolt 0.8.34"         :jolt 17.5]
-            ["babashka 1.13.230"   :bb   302]
-            ["babashka 1.13.220"   :bb   315]
-            ["babashka 1.12.196"   :bb   574]]}
+            ["jolt 0.8.34, native" :jolt 9.3]
+            ["jank 0.1-alpha -O3"  :jank 12.4]
+            ["jolt 0.8.34"         :jolt 17.2]
+            ["babashka 1.13.230"   :bb   294]
+            ["babashka 1.13.220"   :bb   307]
+            ["babashka 1.12.196"   :bb   550]]}

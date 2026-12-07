@@ -1,7 +1,7 @@
 ;; Rows for docs/demos/ray-benchmark.svg, from scripts/ray_round.sh 5 on
-;; 2026-12-07 with jolt 0.8.34. Rows stay in runtime order (Clojure, jank,
-;; jolt, jolt native, babashka), not speed order: jank's yellow beside
-;; babashka's orange fails the palette check.
+;; 2026-12-08 with jolt 0.8.34, at loads from 1.7 to 3.1. Rows stay in
+;; runtime order (Clojure, jank, jolt, jolt native, babashka), not speed
+;; order: jank's yellow beside babashka's orange fails the palette check.
 ;;   bb scripts/bar_chart.clj docs/demos/ray-benchmark.edn docs/demos/ray-benchmark.svg
 {:title    "A naive ray tracer on four Clojure runtimes, plus jolt native regions"
  :heading  "A naive ray tracer, 100x60 (lower is better)"
@@ -12,8 +12,8 @@
  :axis     "seconds"
  :vmax     13
  :ticks    [0 4 8 12]
- :rows     [["Clojure 1.12.3"      :clj  2.82]
-            ["jank 0.1-alpha -O3"  :jank 4.43]
-            ["jolt 0.8.34"         :jolt 2.42]
-            ["jolt 0.8.34, native" :jolt 0.161]
-            ["babashka 1.13.230"   :bb   11.21]]}
+ :rows     [["Clojure 1.12.3"      :clj  2.57]
+            ["jank 0.1-alpha -O3"  :jank 4.78]
+            ["jolt 0.8.34"         :jolt 2.35]
+            ["jolt 0.8.34, native" :jolt 0.156]
+            ["babashka 1.13.230"   :bb   10.93]]}

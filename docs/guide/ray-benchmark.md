@@ -32,15 +32,15 @@ Best render out of five rounds, each round one fresh process per runtime that
 renders three times, on an Apple M1 Pro. 100x60 pixels, 30 samples per pixel,
 up to 10 bounces:
 
-![Best render per runtime: Clojure 2.8 s, jank 4.4 s, jolt 2.4 s, jolt with native regions 0.16 s, babashka 11.2 s](../demos/ray-benchmark.svg)
+![Best render per runtime: Clojure 2.6 s, jank 4.8 s, jolt 2.4 s, jolt with native regions 0.16 s, babashka 10.9 s](../demos/ray-benchmark.svg)
 
 | runtime | best | slowest round's best | best first render |
 |---|---|---|---|
-| jolt 0.8.34, native regions | 0.161 s | 0.166 s | 0.161 s |
-| jolt 0.8.34 | 2.42 s | 2.54 s | 2.46 s |
-| Clojure 1.12.3, JDK 25 | 2.82 s | 2.99 s | 2.98 s |
-| jank 0.1-alpha, `-O3` | 4.43 s | 4.77 s | 4.95 s |
-| babashka 1.13.230 | 11.21 s | 11.55 s | 11.33 s |
+| jolt 0.8.34, native regions | 0.156 s | 0.161 s | 0.157 s |
+| jolt 0.8.34 | 2.35 s | 2.47 s | 2.36 s |
+| Clojure 1.12.3, JDK 25 | 2.57 s | 2.98 s | 2.71 s |
+| jank 0.1-alpha, `-O3` | 4.78 s | 4.94 s | 5.22 s |
+| babashka 1.13.230 | 10.93 s | 11.02 s | 10.93 s |
 
 The first row is different code, written over double arrays in `jolt.native`
 regions, and it has [its own section](#jolt-with-native-regions) below. The
@@ -53,7 +53,7 @@ by eye: the glass sphere shows the scene upside down and the metal one reflects
 its neighbours.
 
 Of the four running the same code, jolt comes out first, ahead of Clojure,
-with jank 1.6 to 1.8 times their time and babashka about 4.6 times jolt's. That is close to the reverse of
+with jank 1.9 to 2.0 times their time and babashka about 4.7 times jolt's. That is close to the reverse of
 the [loop benchmark](runtimes.md), where Clojure and jank were both well ahead
 of plain jolt. A tight loop over longs rewards a JIT or a C++ compiler. This
 tracer spends its time allocating small maps and looking keywords up in them,
@@ -61,7 +61,7 @@ and Chez Scheme's allocator and collector seem to handle that well. Nobody
 profiled it, though. It's a guess from putting the two results side by side.
 
 The post's ordering differs too. jank ended up slightly faster than Clojure on
-Jeaye's tracer, and here it's 1.6 times slower. With a different program on a
+Jeaye's tracer, and here it's 1.9 times slower. With a different program on a
 different machine, and a Homebrew jank (`jank-0.1-alpha`) that nobody checked
 against the work the post describes, the two results don't contradict each
 other.
@@ -78,8 +78,8 @@ draw random numbers in the same sequence. `bench/ray/check_native.clj` checks
 that its linear colours equal `ray.cljc`'s bit for bit, before they become
 bytes, on a small render and on the benchmark-size one.
 
-It renders the benchmark in 0.161 s, about 15 times faster than plain jolt's
-2.42 s. Since it's different code, that row compares jolt with itself and
+It renders the benchmark in 0.156 s, about 15 times faster than plain jolt's
+2.35 s. Since it's different code, that row compares jolt with itself and
 nothing else. Nobody has rewritten the tracer over primitive arrays for the
 other runtimes, and they'd likely speed up too.
 
@@ -97,26 +97,26 @@ else, since a region has no nullable values to return.
 ## What to know before quoting it
 
 Both jolt rows are the 0.8.34 release, built from its tag (`c9560a078`). The
-rounds before these ran on a development build 64 commits past 0.8.33 and
-gave 2.50 s plain and 0.164 s native, so 0.8.34 is about 3% and 2% faster.
-Clojure, jank and babashka didn't change between the two sets and still came
-out 1 to 6% faster, on a less loaded machine, so read jolt's gain as "no
-slower" rather than as a speed-up.
+rounds before these ran on a development build 64 commits past 0.8.33, at
+loads from 8.8 to 15.3, and gave 2.50 s plain and 0.164 s native, so 0.8.34
+came out 6% and 5% faster. Between the same two sets babashka, which didn't
+change, came out 8% faster and jank 2% slower, so the machine moved as much
+as jolt did. Read 0.8.34 as "no slower" rather than as a speed-up.
 
 jank runs with `--eagerness eager`. Left to its default, jank compiles each
 function at `-O3` the first time it's called, and that put about 16 s of
 compiling inside the first timed render. Eager mode compiles at load, before
 the clock starts, so a jank process sits for about 20 s before its first render.
 
-The machine was busy, with another job's test suite holding the load average
-between 4.9 and 6.9. babashka stayed within 3% across rounds, the native jolt
-row within 4%, plain jolt within 5%, Clojure within 7% and jank within 8%.
-Clojure's bests ran from 2.82 to 2.99 s, and the 16% between Clojure and jolt
-is wider than that, so the order held in every round. An earlier set of rounds
-at loads from 8.8 to 15.3 had Clojure's bests spread over 22% and the same
-order throughout. The "best first render" column is the fastest first render
-over the five rounds. Clojure's sits 0.16 s above its best, which is the JIT
-warming up. jank's fastest first render, 4.95 s, is slower than its best in
+These rounds ran with nothing else heavy on the machine and the load average
+between 1.7 and 3.1. babashka stayed within 1% across rounds, the native jolt
+row within 3%, jank within 4% and plain jolt within 5%. Clojure is the
+exception: four rounds gave bests from 2.91 to 2.98 s and one gave 2.57 s, a
+16% spread, so its "best" is one good round. jolt still beat it in every
+round. A run of the same rounds on a busier machine, at loads from 4.9 to 6.9,
+had the same order. The "best first render" column is the fastest first render
+over the five rounds. Clojure's sits 0.14 s above its best, which is the JIT
+warming up. jank's fastest first render, 5.22 s, is slower than its best in
 every round.
 
 jank needed two small workarounds, both in ordinary Clojure that the other

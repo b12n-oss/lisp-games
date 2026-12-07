@@ -110,12 +110,12 @@ plain code and once inside a `native` region, which is described below.
 | runtime | best of 10, M1 Pro | his chart, M4 Max |
 |---|---|---|
 | Clojure 1.12.3, JDK 25 | 7.7 ms | |
-| jolt 0.8.34, `native` region | 9.5 ms | |
-| jank 0.1-alpha, `-O3` | 12.7 ms | |
-| jolt 0.8.34 | 17.5 ms | |
-| babashka 1.13.230 | 302 ms | |
-| babashka 1.13.220 | 315 ms | 189 ms (1.13.219) |
-| babashka 1.12.196 | 574 ms | 346 ms |
+| jolt 0.8.34, `native` region | 9.3 ms | |
+| jank 0.1-alpha, `-O3` | 12.4 ms | |
+| jolt 0.8.34 | 17.2 ms | |
+| babashka 1.13.230 | 294 ms | |
+| babashka 1.13.220 | 307 ms | 189 ms (1.13.219) |
+| babashka 1.12.196 | 550 ms | 346 ms |
 
 ```sh
 $ jolt -e '(time (loop [val 0 cnt 10000000] (if (pos? cnt) (recur (inc val) (dec cnt)) val)))'
@@ -133,23 +133,23 @@ stops at 1.13.226 before master, so it has no bar of its own there. Against
 master build with the new SCI speedup wasn't measured here.
 
 The two older babashka rows are there to place the machine. Both come out
-about 1.66 times his figure, so the gap is the hardware, and it holds steady
+about 1.6 times his figure, so the gap is the hardware, and it holds steady
 across versions.
 
 The three compiled runtimes land within about 2x of each other, and every one
-of them is 17 to 39 times faster than babashka 1.13.230, which interprets the
+of them is 17 to 38 times faster than babashka 1.13.230, which interprets the
 loop. A few things are worth knowing before quoting the order:
 
 - **Clojure's figure is a cold JVM.** `clojure -M -e` compiles the form to
   bytecode and the JIT warms up during the timed loop, so fresh processes
-  ranged from 7.7 to 18.5 ms over ten rounds. Run eight times in one JVM, it settled at
+  ranged from 7.7 to 10.0 ms over ten rounds. Run eight times in one JVM, it settled at
   4.9 ms from the third run on.
 - **jank has to be run at `-O3`.** A plain `jank run` came out at 174 to
   182 ms, more than ten times slower, which is the same optimisation-level
   trap helitorus hit. The `-O3` figure is a JIT run with that flag, not an
   AOT binary.
 - **jolt compiles the loop through Chez Scheme** when it reads the form, so
-  there is no warm-up. Its runs stayed between 17.5 and 18.2 ms.
+  there is no warm-up. Its runs stayed between 17.2 and 17.3 ms.
 
 yogthos pointed out that jolt can go further. `jolt.native` takes a block of
 numeric code, with its inputs typed, and compiles it to C:
@@ -164,13 +164,13 @@ numeric code, with its inputs typed, and compiles it to C:
 
 Under `jolt -e` or `jolt run`, jolt compiles the region with its built-in MIR
 JIT when `f` is defined, outside the timed call. That takes the loop from
-17.5 to 9.5 ms, which puts jolt just behind a cold JVM and ahead of jank.
+17.2 to 9.3 ms, which puts jolt just behind a cold JVM and ahead of jank.
 Long arithmetic inside a region still raises on overflow, as on the JVM, so
 `inc` keeps its check.
 
 Both jolt rows are the 0.8.34 release, built from its tag (`c9560a078`). The
-0.8.33 release printed 17.7 ms plain and 9.7 ms in a region in earlier rounds,
-so 0.8.34 runs this loop at the same speed. `jolt.native` has been in the
+0.8.33 release printed 17.7 ms plain and 9.7 ms in a region in earlier rounds
+on a busier machine, so 0.8.34 is no slower on this loop. `jolt.native` has been in the
 releases since 0.8.30.
 
 A `jolt build` binary hands the same region to the system C compiler instead,
@@ -185,11 +185,11 @@ count took ten times as long. jolt went from 18 to 190 ms, the jolt region
 under MIR from 10 to 100, jank from 14 to 145, and a warmed JVM from 4.9
 to 51.
 
-The machine wasn't quiet for any of this. Other jobs held the load average
-between 6.4 and 8.2 on its ten cores for the rounds in the table, and between 7
-and 14 for the two sets on 0.8.33 before them. Every row in the table came out
-2 to 5% faster than on 0.8.33, Clojure, jank and babashka included, so that
-gain is mostly a less busy machine rather than jolt. The two earlier sets
+The rounds in the table ran with nothing else heavy on the machine, at load
+averages from 1.8 to 2.0 on its ten cores. The two sets on 0.8.33 before them
+ran with other jobs holding it between 7 and 14. Every row came out 5 to 9%
+faster than on 0.8.33, Clojure, jank and babashka included, so that gain is
+mostly the quieter machine rather than jolt. The two earlier sets
 agreed within 2% on every row, because a single-threaded loop finds a free
 core and the load mostly shows up as the occasional slow outlier, which the
 best of ten drops.
