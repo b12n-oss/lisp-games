@@ -10,11 +10,6 @@
     "win32" :windows
     :linux))
 
-(defn platform-lib-name
-  "Converts a bare library name like \"raylib\" to \"libraylib.dylib\", \"libraylib.so\", or \"raylib.dll\"."
-  [lib-name suffix]
-  )
-
 (defn search-dirs
   "Directories probed for bare library names after the system's own dlopen
   search fails."
