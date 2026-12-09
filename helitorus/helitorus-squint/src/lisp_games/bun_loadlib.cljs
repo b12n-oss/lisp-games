@@ -1,5 +1,6 @@
-(ns lisp-games.loadlib
-  (:require ["node:fs" :as fs]
+(ns lisp-games.bun-loadlib
+  (:require ["bun:ffi" :refer [dlopen FFIType suffix]]
+            ["node:fs" :as fs]
             ["node:path" :as path]))
 
 ;; copied from https://github.com/babashka/ffi/blob/main/src/babashka/ffi.cljs
@@ -43,3 +44,19 @@
                   full-path)))
             (search-dirs))
       platform-lib-name)))
+
+(defn dlopen-map-fn [lib-name]
+  (fn [fnames]
+    (let [ffitype    {:int    FFIType.i32
+                      :uint   FFIType.u32
+                      :uint8  FFIType.u8
+                      :float  FFIType.f32
+                      :string FFIType.cstring
+                      :void   FFIType.void}
+          dlopen-map (fn [funs]
+                       (apply merge
+                              (map (fn [[_ n a r]]
+                                     {n {:args    (mapv ffitype a)
+                                         :returns (ffitype r)}})
+                                   funs)))]
+      (:symbols (dlopen (full-lib-name lib-name suffix) (dlopen-map fnames))))))

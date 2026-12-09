@@ -1,26 +1,9 @@
 (ns lisp-games.helitorus
-  (:require ["bun:ffi" :refer [dlopen FFIType suffix]]
-            ["node:util" :as util]
-            [lisp-games.loadlib :as ll])
-  (:require-macros [lisp-games.helitorus :refer [apply-defcfn]]))
+  (:require ["node:util" :as util]
+            [lisp-games.bun-loadlib :refer [dlopen-map-fn]])
+  (:require-macros [lisp-games.defcfn :refer [apply-defcfn]]))
 
-(defn dlopen-map [libpath]
-  (fn [fnames]
-    (let [ffitype    {:int    FFIType.i32
-                      :uint   FFIType.u32
-                      :uint8  FFIType.u8
-                      :float  FFIType.f32
-                      :string FFIType.cstring
-                      :void   FFIType.void}
-          dlopen-map (fn [funs]
-                       (apply merge
-                              (map (fn [[_ n a r]]
-                                     {n {:args    (mapv ffitype a)
-                                         :returns (ffitype r)}})
-                                   funs)))]
-      (:symbols (dlopen libpath (dlopen-map fnames))))))
-
-(apply-defcfn (dlopen-map (ll/full-lib-name "raylib" suffix))
+(apply-defcfn (dlopen-map-fn "raylib")
               [[:init-window "InitWindow" [:int :int :string] :void]
                [:close-window "CloseWindow" [] :void]
                [:window-should-close "WindowShouldClose" [] :uint8]
@@ -298,10 +281,7 @@
 (defn -main
   "Open a window and run until closed.
 
-  bb helitorus                    run until the window is closed
-  bb helitorus 10                 quit after ten seconds of frame time
-  bb helitorus 3 out.png 76       quit after three, capture frame 76
-  bb helitorus 3 out.png 76 400   the same, starting at resolution 400"
+  bun run helitorus                    run until the window is closed"
   [& args]
   (let [[secs shot-path shot-frame res] args
         deadline (some-> secs parse-long)
@@ -350,4 +330,7 @@
 
     (close-window)))
 
-(-main)
+(-main)                    ;; run until the window is closed
+;;(-main "10")                 ;; quit after ten seconds of frame time
+;;(-main "3" "out.png" "76")     ;; quit after three, capture frame 76
+;;(-main "3" "out.png" "76" "400") ;; the same, starting at resolution 400
