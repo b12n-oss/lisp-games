@@ -3,13 +3,12 @@ This Helitorus runs with [Squint](https://github.com/squint-cljs/squint) (not on
 To set up the cloned repository:
 
 ```
-bun init -y
-bun install squint-cljs@latest
-bun squint src_squint/loadlib.cljs
+bun install
 ```
 
 To run:
 
 ```
-bun squint run helitorus.cljs
+bun build
+bun helitorus
 ```

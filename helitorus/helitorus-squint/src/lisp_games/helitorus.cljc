@@ -1,4 +1,4 @@
-(ns helitorus)
+(ns lisp-games.helitorus)
 
 (defmacro apply-defcfn [fn-vector fn-defs]
   (-> (map (fn [[ln acn]]

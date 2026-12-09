@@ -1,1 +1,2 @@
-{:paths ["src_squint"]}
+{:paths      ["src"]
+ :output-dir "dist"}

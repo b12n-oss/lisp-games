@@ -1,4 +1,4 @@
-(ns loadlib
+(ns lisp-games.loadlib
   (:require ["node:fs" :as fs]
             ["node:path" :as path]))
 

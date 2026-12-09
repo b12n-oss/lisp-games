@@ -1,8 +1,8 @@
-(ns helitorus
+(ns lisp-games.helitorus
   (:require ["bun:ffi" :refer [dlopen FFIType suffix]]
             ["node:util" :as util]
-            [loadlib :as ll])
-  (:require-macros [helitorus :refer [apply-defcfn]]))
+            [lisp-games.loadlib :as ll])
+  (:require-macros [lisp-games.helitorus :refer [apply-defcfn]]))
 
 (defn dlopen-map [libpath]
   (fn [fnames]
