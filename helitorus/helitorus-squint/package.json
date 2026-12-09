@@ -1,0 +1,20 @@
+{
+    "name": "helitorus-squint",
+    "module": "index.ts",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "typecheck": "bun check",
+        "build": "squint compile",
+        "helitorus": "squint run src/lisp_games/helitorus.cljs"
+    },
+    "devDependencies": {
+        "@types/bun": "latest"
+    },
+    "peerDependencies": {
+        "typescript": "^7"
+    },
+    "dependencies": {
+        "squint-cljs": "^0.16.217"
+    }
+}
