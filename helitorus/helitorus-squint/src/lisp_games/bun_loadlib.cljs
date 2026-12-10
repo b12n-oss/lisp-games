@@ -54,9 +54,9 @@
                       :string FFIType.cstring
                       :void   FFIType.void}
           dlopen-map (fn [funs]
-                       (apply merge
-                              (map (fn [[_ n a r]]
-                                     {n {:args    (mapv ffitype a)
-                                         :returns (ffitype r)}})
-                                   funs)))]
+                       (into {}
+                             (map (fn [[_ n a r]]
+                                    [n {:args    (mapv ffitype a)
+                                        :returns (ffitype r)}]))
+                             funs))]
       (:symbols (dlopen (full-lib-name lib-name suffix) (dlopen-map fnames))))))

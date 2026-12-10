@@ -9,6 +9,6 @@ bun install
 To run:
 
 ```
-bun build
+bun compile
 bun helitorus
 ```

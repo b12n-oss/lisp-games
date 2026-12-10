@@ -5,7 +5,7 @@
     "private": true,
     "scripts": {
         "typecheck": "bun check",
-        "build": "squint compile",
+        "compile": "squint compile",
         "helitorus": "squint run src/lisp_games/helitorus.cljs"
     },
     "devDependencies": {
