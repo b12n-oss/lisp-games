@@ -1,0 +1,352 @@
+;; Helitorus by Michiel Borkent, MIT, see ../../../../NOTICE.md.
+;; Ported from helitorus-clojure, based on babashka/ffi examples/helitorus.clj.
+(ns lisp-games.helitorus
+  (:use FFI)
+  (:use SplFixedArray))
+
+(def ray
+  (FFI/cdef
+    "typedef struct { unsigned char r, g, b, a; } Color;
+     Color GetColor(unsigned int);
+     void InitWindow(int, int, const char *);
+     void CloseWindow(void);
+     _Bool WindowShouldClose(void);
+     void SetTargetFPS(int);
+     float GetFrameTime(void);
+     void BeginDrawing(void);
+     void ClearBackground(Color);
+     void DrawText(const char *, int, int, int, Color);
+     void EndDrawing(void);
+     void TakeScreenshot(const char *);
+     _Bool IsMouseButtonDown(int);
+     int GetMouseX(void);
+     int GetMouseY(void);
+     float GetMouseWheelMove(void);
+     _Bool IsKeyPressed(int);
+     _Bool IsKeyDown(int);
+     void rlDisableBackfaceCulling(void);
+     void rlBegin(int);
+     void rlColor4ub(unsigned char, unsigned char, unsigned char, unsigned char);
+     void rlVertex2f(float, float);
+     void rlEnd(void);
+     void rlDrawRenderBatchActive(void);"
+    (or (php/getenv "RAYLIB_PATH")
+        (case php/PHP_OS_FAMILY
+          "Darwin" (if (php/is_file "/opt/homebrew/lib/libraylib.dylib")
+                     "/opt/homebrew/lib/libraylib.dylib"
+                     "libraylib.dylib")
+          "Windows" "raylib.dll"
+          "libraylib.so"))))
+
+(def KEY-RIGHT 262)
+(def KEY-LEFT 263)
+(def KEY-DOWN 264)
+(def KEY-UP 265)
+(def MOUSE-LEFT 0)
+(def RL-TRIANGLES 4)
+(def BACKGROUND (.GetColor ray 0xffffffff))
+(def HUD-COLOR (.GetColor ray 0x374151ff))
+(def HELP-COLOR (.GetColor ray 0x9ca3afff))
+(def HELP-TEXT
+  "drag to turn, wheel to zoom, LEFT/RIGHT windings, UP/DOWN resolution")
+
+(def W 1000)
+(def H 560)
+(def CX (/ W 2.0))
+(def CY (/ H 2.0))
+
+(def NV 12)          ; points around the tube cross-section
+(def MAX-NU 900)     ; max points along the spine
+(def R 1.0)          ; major radius
+(def r2 0.30)        ; minor radius of the torus
+(def dist 4.6)
+(def focal 3.2)
+(def TAU 6.283185307179586)
+
+(def NU (atom 260))
+(def twists (atom 14))
+(def r3 (atom 0.11))
+(def rot-x (atom 0.55))
+(def rot-y (atom 0.0))
+(def vel-x (atom 0.0))
+(def vel-y (atom 0.45))
+(def zoom (atom 250.0))
+(def dragging (atom false))
+
+;; the phi grid is fixed, only its phase moves
+(def cos-phi (SplFixedArray. NV))
+(def sin-phi (SplFixedArray. NV))
+(dotimes [j NV]
+  (let [a (/ (* TAU j) NV)]
+    (php/aset cos-phi j (php/cos a))
+    (php/aset sin-phi j (php/sin a))))
+
+(def sx (SplFixedArray. (* MAX-NU NV)))
+(def sy (SplFixedArray. (* MAX-NU NV)))
+(def shade (SplFixedArray. (* MAX-NU NV)))
+(def ring-z (SplFixedArray. MAX-NU))
+;; kept between frames: stays almost sorted, so the insertion sort is cheap
+(def order (SplFixedArray. MAX-NU))
+(def order-nu (atom 0))
+
+(defn reset-order! [nu]
+  (dotimes [i nu] (php/aset order i i))
+  (reset! order-nu nu))
+
+;; Scittle palette, hue 337 to 349 degrees.
+(defn hsl->rgb [h s l]
+  (let [c (* (- 1.0 (php/abs (- (* 2.0 l) 1.0))) s)
+        sector (/ h 60.0)
+        x (* c (- 1.0 (php/abs (- (php/fmod sector 2.0) 1.0))))
+        m (- l (/ c 2.0))
+        [r g b] (cond
+                  (< sector 1) [c x 0.0] (< sector 2) [x c 0.0] (< sector 3) [0.0 c x]
+                  (< sector 4) [0.0 x c] (< sector 5) [x 0.0 c] :else [c 0.0 x])]
+    [(int (* 255 (+ r m))) (int (* 255 (+ g m))) (int (* 255 (+ b m)))]))
+
+(def palette-r (SplFixedArray. 64))
+(def palette-g (SplFixedArray. 64))
+(def palette-b (SplFixedArray. 64))
+(dotimes [i 64]
+  (let [t (/ i 63.0)
+        [r g b] (hsl->rgb (+ 337.0 (* 12.0 t)) (/ (- 100.0 (* 22.0 t)) 100.0)
+                           (/ (+ 17.0 (* 55.0 t)) 100.0))]
+    (php/aset palette-r i r) (php/aset palette-g i g) (php/aset palette-b i b)))
+
+;; Local bindings keep namespace lookups out of the vertex loops.
+(defn compute! [t]
+  (let [sx sx
+        sy sy
+        shade shade
+        ring-z ring-z
+        order order
+        cos-phi cos-phi
+        sin-phi sin-phi
+        NV NV
+        CX CX
+        CY CY
+        focal focal
+        dist dist
+        nu (int @NU)
+        n (int @twists)
+        rr3 (float @r3)
+        r (php/+ r2 rr3)
+        zm (float @zoom)
+        ay (float @rot-y)
+        ax (float @rot-x)
+        cay (php/cos ay) say (php/sin ay)
+        cax (php/cos ax) sax (php/sin ax)
+        po (php/* t 1.1)
+        cpo (php/cos po)
+        spo (php/sin po)
+        dtheta (php// TAU nu)]
+    (when (not= nu @order-nu) (reset-order! nu))
+    (loop [i 0]
+      (when (php/< i nu)
+        (let [th (php/* i dtheta)
+              nth (php/* n th)
+              cn (php/cos nth) sn (php/sin nth)
+              ct (php/cos th) st (php/sin th)
+              xr (php/+ R (php/* r cn))
+              ;; spine
+              px (php/* xr ct) py (php/* xr st) pz (php/* r sn)
+              ;; spine tangent: the theta derivative, written out
+              tx (php/- (php/* (php/- 0.0 xr) st) (php/* n r ct sn))
+              ty (php/- (php/* xr ct) (php/* n r st sn))
+              tz (php/* n r cn)
+              ;; tangent of the flat circle under the spine
+              bx (php/- 0.0 st) by ct
+              ;; tube normal: t cross b, normalised
+              nx (php/- (php/* ty 0.0) (php/* tz by))
+              ny (php/- (php/* tz bx) (php/* tx 0.0))
+              nz (php/- (php/* tx by) (php/* ty bx))
+              nl (php/sqrt (php/+ (php/* nx nx) (php/* ny ny) (php/* nz nz)))
+              nx (php// nx nl) ny (php// ny nl) nz (php// nz nl)
+              ;; third axis: n cross t, normalised
+              ux (php/- (php/* ny tz) (php/* nz ty))
+              uy (php/- (php/* nz tx) (php/* nx tz))
+              uz (php/- (php/* nx ty) (php/* ny tx))
+              ul (php/sqrt (php/+ (php/* ux ux) (php/* uy uy) (php/* uz uz)))
+              ux (php// ux ul) uy (php// uy ul) uz (php// uz ul)
+              base (php/* i NV)]
+          ;; ring depth, for the painter's ordering below
+          (let [rz (php/+ (php/* px say) (php/* pz cay))]
+            (php/aset ring-z i (php/- (php/* rz cax) (php/* py sax))))
+          (loop [j 0]
+            (when (php/< j NV)
+              (let [c0 (php/aget cos-phi j)
+                    s0 (php/aget sin-phi j)
+                    cp (php/- (php/* c0 cpo) (php/* s0 spo))
+                    sp (php/+ (php/* s0 cpo) (php/* c0 spo))
+                    ;; surface normal, then the point
+                    vx (php/+ (php/* ux cp) (php/* nx sp))
+                    vy (php/+ (php/* uy cp) (php/* ny sp))
+                    vz (php/+ (php/* uz cp) (php/* nz sp))
+                    wx (php/+ px (php/* rr3 vx))
+                    wy (php/+ py (php/* rr3 vy))
+                    wz (php/+ pz (php/* rr3 vz))
+                    ;; rotate about Y, then about X
+                    x1 (php/- (php/* wx cay) (php/* wz say))
+                    z1 (php/+ (php/* wx say) (php/* wz cay))
+                    y2 (php/+ (php/* wy cax) (php/* z1 sax))
+                    z2 (php/- (php/* z1 cax) (php/* wy sax))
+                    ;; same rotation on the normal
+                    m1 (php/- (php/* vx cay) (php/* vz say))
+                    q1 (php/+ (php/* vx say) (php/* vz cay))
+                    m2 (php/+ (php/* vy cax) (php/* q1 sax))
+                    q2 (php/- (php/* q1 cax) (php/* vy sax))
+                    k (php// (php/* zm focal) (php/+ focal dist z2))
+                    ;; diffuse plus a rim term
+                    lum (php/+ (php/* 0.60 (php/max 0.0 (php/+ (php/* m1 -0.40) (php/* m2 -0.62) (php/* q2 -0.68))))
+                               (php/* 0.28 (php/max 0.0 (php/- 0.0 q2)))
+                               0.12)
+                    idx (php/min 63 (php/max 0 (php/intval (php/* 63.0 lum))))
+                    o (php/+ base j)]
+                (php/aset sx o (php/+ CX (php/* x1 k)))
+                (php/aset sy o (php/- CY (php/* y2 k)))
+                (php/aset shade o idx))
+              (recur (inc j))))
+          (recur (inc i)))))
+    ;; far rings first
+    (loop [i 1]
+      (when (php/< i nu)
+        (let [v (php/aget order i)
+              vz (php/aget ring-z v)]
+          (loop [k (dec i)]
+            (if (and (php/>= k 0) (php/< (php/aget ring-z (php/aget order k)) vz))
+              (do (php/aset order (inc k) (php/aget order k))
+                  (recur (dec k)))
+              (php/aset order (inc k) v))))
+        (recur (inc i))))))
+
+(defn draw! []
+  (let [sx sx
+        sy sy
+        shade shade
+        order order
+        NV NV
+        ray ray
+        palette-r palette-r
+        palette-g palette-g
+        palette-b palette-b
+        nu (int @NU)]
+    (loop [oi 0]
+      (when (php/< oi nu)
+        ;; Match the Clojure port with one rlgl batch per ring.
+        (.rlBegin ray RL-TRIANGLES)
+        (let [i (php/aget order oi)
+              i2 (let [x (inc i)] (if (= x nu) 0 x))
+              b1 (php/* i NV)
+              b2 (php/* i2 NV)]
+          (loop [j 0]
+            (when (php/< j NV)
+              (let [j2 (let [x (inc j)] (if (= x NV) 0 x))
+                    a (php/+ b1 j) b (php/+ b1 j2)
+                    c (php/+ b2 j2) d (php/+ b2 j)
+                    xa (php/aget sx a) ya (php/aget sy a)
+                    xb (php/aget sx b) yb (php/aget sy b)
+                    xc (php/aget sx c) yc (php/aget sy c)]
+                (when (php/< 0 (php/- (php/* (php/- xb xa) (php/- yc ya))
+                                      (php/* (php/- yb ya) (php/- xc xa))))
+                  (let [s (php/aget shade a)]
+                    (.rlColor4ub ray (php/aget palette-r s) (php/aget palette-g s) (php/aget palette-b s) 255))
+                  (.rlVertex2f ray xa ya) (.rlVertex2f ray xb yb) (.rlVertex2f ray xc yc)
+                  (.rlVertex2f ray xa ya) (.rlVertex2f ray xc yc)
+                  (.rlVertex2f ray (php/aget sx d) (php/aget sy d))))
+              (recur (inc j)))))
+        (.rlEnd ray)
+        (recur (inc oi))))))
+
+(def last-px (atom 0))
+(def last-py (atom 0))
+
+;; PHP FFI returns C booleans as 0 or 1. Both are truthy in Phel.
+(defn advance-camera! [dt]
+  (if (pos? (.IsMouseButtonDown ray MOUSE-LEFT))
+    (let [x (.GetMouseX ray) y (.GetMouseY ray)]
+      (when @dragging
+        (let [dx (- x @last-px) dy (- y @last-py)]
+          (swap! rot-y + (* dx 0.008))
+          (swap! rot-x (fn [v] (max -1.45 (min 1.45 (+ v (* dy 0.008))))))
+          (reset! vel-y (* dx 0.35))
+          (reset! vel-x (* dy 0.35))))
+      (reset! dragging true)
+      (reset! last-px x)
+      (reset! last-py y))
+    (do
+      (reset! dragging false)
+      ;; releasing keeps the spin and decays it to an idle turn
+      (let [decay (php/pow 0.94 (/ dt 0.016))
+            vy (+ (* @vel-y decay) (* 0.16 (- 1.0 decay)))]
+        (reset! vel-y vy)
+        (reset! vel-x (* @vel-x decay)))))
+  (swap! rot-y + (* @vel-y dt))
+  (swap! rot-x (fn [v] (max -1.45 (min 1.45 (+ v (* @vel-x dt)))))))
+
+(defn handle-keys! []
+  (let [w (.GetMouseWheelMove ray)]
+    (when-not (zero? w)
+      (swap! zoom (fn [z] (max 110.0 (min 520.0 (* z (php/exp (* 0.09 w)))))))))
+  (when (pos? (.IsKeyPressed ray KEY-RIGHT)) (swap! twists #(min 24 (inc %))))
+  (when (pos? (.IsKeyPressed ray KEY-LEFT)) (swap! twists #(max 3 (dec %))))
+  (when (pos? (.IsKeyDown ray KEY-UP)) (swap! NU #(min MAX-NU (+ % 4))))
+  (when (pos? (.IsKeyDown ray KEY-DOWN)) (swap! NU #(max 60 (- % 4)))))
+
+(def frames (atom 0))
+(def acc (atom 0.0))
+(def c-acc (atom 0.0))
+(def d-acc (atom 0.0))
+(def hud (atom "computing..."))
+
+(defn update-hud! [dt]
+  (swap! frames inc)
+  (swap! acc + dt)
+  (when (>= @acc 0.4)
+    (let [fps (/ @frames @acc)]
+      (reset! hud (php/sprintf "fps %.0f | compute %.1f ms | draw %.1f ms | %dk verts/s | windings %d | res %d"
+                               fps (/ @c-acc @frames) (/ @d-acc @frames)
+                               (int (/ (* fps @NU NV) 1000)) @twists @NU))
+      (println @hud))
+    (reset! frames 0)
+    (reset! acc 0.0)
+    (reset! c-acc 0.0)
+    (reset! d-acc 0.0)))
+
+(defn run! [args]
+  (let [[secs path frame res] args
+        deadline (when secs (float secs))
+        shot-frame (int (or frame 40))]
+    (when res (reset! NU (max 60 (min MAX-NU (int res)))))
+    (.InitWindow ray W H "lisp-games - helitorus")
+    (try
+      (.SetTargetFPS ray 120)
+      (.rlDisableBackfaceCulling ray)
+      (loop [t 0.0 total 0]
+        (when (and (zero? (.WindowShouldClose ray))
+                   (or (nil? deadline) (< t deadline)))
+          (let [frame-time (.GetFrameTime ray)
+                dt (min 0.05 frame-time)
+                elapsed (+ t dt)]
+            (handle-keys!)
+            (advance-camera! dt)
+            (let [start (php/hrtime true)]
+              (compute! elapsed)
+              (swap! c-acc + (/ (- (php/hrtime true) start) 1000000)))
+            (.BeginDrawing ray)
+            (.ClearBackground ray BACKGROUND)
+            (let [start (php/hrtime true)]
+              (draw!)
+              (swap! d-acc + (/ (- (php/hrtime true) start) 1000000)))
+            (update-hud! frame-time)
+            (.DrawText ray @hud 12 12 20 HUD-COLOR)
+            (.DrawText ray HELP-TEXT 12 (- H 28) 16 HELP-COLOR)
+            (when (and path (= total shot-frame))
+              (.rlDrawRenderBatchActive ray)
+              (.TakeScreenshot ray path))
+            (.EndDrawing ray)
+            (recur elapsed (inc total)))))
+      (finally (.CloseWindow ray)))))
+
+(if (= "check" (first *argv*))
+  (compute! 0.0)
+  (run! *argv*))

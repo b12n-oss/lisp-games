@@ -1,0 +1,21 @@
+{:tasks
+ {:requires ([babashka.process :as p])
+  :init (defn launch [& args]
+          (apply p/shell "php" "-d" "ffi.enable=1" "vendor/bin/phel" "run"
+                 "src/lisp_games/helitorus.phel" args))
+
+  info {:doc "Show commands and examples"
+        :task (do (println "bb helitorus [seconds [file.png [frame [resolution]]]]")
+                  (println "bb helitorus 3 out.png 40 400")
+                  (println "bb shot | bb check | bb doctor"))}
+  helitorus {:doc "Run Helitorus on Phel"
+             :task (apply launch *command-line-args*)}
+  shot {:doc "Capture frame 40 and quit after three seconds"
+        :task (launch "3" "helitorus.png" "40")}
+  check {:doc "Load raylib and compute a frame without opening a window"
+         :task (launch "check")}
+  doctor {:doc "Check PHP, Composer dependencies and raylib"
+          :task (do (p/shell "php" "-v")
+                    (p/shell "composer" "check-platform-reqs")
+                    (launch "check")
+                    (println "Phel and raylib loaded."))}}}

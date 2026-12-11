@@ -13,7 +13,7 @@ and every port lands with its credit in the same commit. Who wrote what is in
 
 | Game | Original | Ports |
 |---|---|---|
-| [`helitorus/`](helitorus) | [Michiel Borkent](https://github.com/borkdude), [babashka/ffi](https://github.com/babashka/ffi/blob/main/examples/helitorus.clj) | babashka, jolt, Clojure, jank |
+| [`helitorus/`](helitorus) | [Michiel Borkent](https://github.com/borkdude), [babashka/ffi](https://github.com/babashka/ffi/blob/main/examples/helitorus.clj) | babashka, jolt, Clojure, jank, [Phel](helitorus/helitorus-phel) |
 | [`mesh-instancing/`](mesh-instancing) | [Ramon Santamaria](https://github.com/raysan5), [raylib](https://github.com/raysan5/raylib/blob/master/examples/shaders/shaders_mesh_instancing.c) | babashka, jolt, Clojure, jank |
 
 | | |
@@ -51,6 +51,7 @@ One directory per game, then one per runtime inside it:
   <game>-clojure/
   <game>-jank/
   <game>-jolt/
+  helitorus-phel/        bb.edn, composer.json, src/
 ```
 
 A runtime directory carries its own build file and its own `bb.edn` with the
@@ -91,9 +92,11 @@ in 1.12.212, both checked here, so anything between the two is untested. The Clo
 because coffi sits on Panama. jank needs `jank` and a Leiningen, and jolt needs
 `jolt`.
 
+The [Phel port](helitorus/helitorus-phel) needs PHP 8.5 or newer with FFI. Run `composer install` in `helitorus/helitorus-phel` before using it.
+
 ## Why more than one runtime
 
-These are the same program four ways, so what changes is only how each runtime
+These ports run the same program, so what changes is only how each runtime
 reaches C and what that costs. helitorus is the interesting case, because it
 rebuilds and projects the whole surface in Clojure every frame. The HUD reports
 compute and draw milliseconds separately, so the comparison is a measurement
