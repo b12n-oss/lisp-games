@@ -24,6 +24,7 @@ figure to a 2D canvas. babashka/ffi is MIT licensed and the notice is in
 | jolt | [`helitorus-jolt/`](helitorus-jolt) | `net.b12n/raylib`, `jolt.ffi` | runs |
 | Clojure on the JVM | [`helitorus-clojure/`](helitorus-clojure) | raylib-clj, coffi over Panama | runs |
 | jank | [`helitorus-jank/`](helitorus-jank) | `cpp/` interop | runs |
+| Phel on PHP | [`helitorus-phel/`](helitorus-phel) | PHP FFI | runs |
 
 | | |
 |---|---|
@@ -45,7 +46,7 @@ show it: compute milliseconds and draw milliseconds are reported apart, because
 only the first of them is the language's problem. Measured numbers beat guesses
 about which runtime would struggle.
 
-All four in, on an M1 Pro, every one of them optimised:
+The original four ports were measured on an M1 Pro:
 
 | Resolution | | compute | draw | fps |
 |---|---|---|---|---|

@@ -1,0 +1,7 @@
+{
+    "require": {
+        "php": ">=8.5",
+        "ext-ffi": "*",
+        "phel-lang/phel-lang": "1.0.0-rc3"
+    }
+}

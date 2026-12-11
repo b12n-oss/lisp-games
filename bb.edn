@@ -31,6 +31,13 @@
         :cmd ["bb" "helitorus"]
         :run "clojure -M:helitorus" :src "src/lisp_games/helitorus.clj"
         :desc "raylib over raylib-clj, which binds it with coffi on Panama. Structs arrive as maps; rlgl is declared in the example itself. Fastest of the four, and the array type hints are what make it so."}
+       {:id "helitorus/phel"
+        :game "helitorus" :dir "helitorus-phel" :runtime-key "phel"
+        :runtime "Phel/PHP" :binding "PHP FFI"
+        :cmd ["bb" "helitorus"]
+        :run "php -d ffi.enable=1 vendor/bin/phel run src/lisp_games/helitorus.phel"
+        :src "src/lisp_games/helitorus.phel"
+        :desc "Phel compiles the geometry to PHP and calls raylib through PHP FFI."}
        {:id "helitorus/jank"
         :game "helitorus" :dir "helitorus-jank" :runtime-key "jank"
         :runtime "jank" :binding "cpp/ interop (raylib-sys)"
